@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - AgriConnect</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-page="dashboard">
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+            <h2>AgriConnect</h2>
+            <p>Administration Panel</p>
+
+            <nav>
+                <a class="active" href="dashboard.html">
+                    Dashboard
+                </a>
+                <a href="officers.html">
+                    Agriculture Officers
+                </a>
+                <a href="users.html">
+                    User Management
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="page-heading">
+                <h1>Administrator Dashboard</h1>
+                <p>Overview of Agriculture Officers and recommendations.</p>
+            </header>
+
+            <p id="page-status" class="status" role="status">
+                Loading dashboard...
+            </p>
+
+            <section class="cards">
+                <div class="card">
+                    <h3>Total Officers</h3>
+                    <div class="value" id="total-officers">—</div>
+                </div>
+
+                <div class="card">
+                    <h3>Active Officers</h3>
+                    <div class="value" id="active-officers">—</div>
+                </div>
+
+                <div class="card">
+                    <h3>Inactive Officers</h3>
+                    <div class="value" id="inactive-officers">—</div>
+                </div>
+
+                <div class="card">
+                    <h3>Total Recommendations</h3>
+                    <div class="value" id="total-recommendations">—</div>
+                </div>
+
+                <div class="card">
+                    <h3>Published Recommendations</h3>
+                    <div class="value" id="published-recommendations">—</div>
+                </div>
+
+                <div class="card">
+                    <h3>Draft Recommendations</h3>
+                    <div class="value" id="draft-recommendations">—</div>
+                </div>
+
+                <div class="card">
+                    <h3>Archived Recommendations</h3>
+                    <div class="value" id="archived-recommendations">—</div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Dashboard Information</h2>
+                <p>
+                    Statistics are retrieved from the AgriConnect API.
+                    Additional system-wide metrics will be connected
+                    during group integration.
+                </p>
+                <p id="generated-at"></p>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../js/admin-api.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
