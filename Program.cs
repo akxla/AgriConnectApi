@@ -39,6 +39,10 @@ builder.Services.AddScoped<
     IAdminDashboardService,
     AdminDashboardService>();
 
+    builder.Services.AddScoped<
+    IOfficerProfileService,
+    OfficerProfileService>();
+
 
 var app = builder.Build();
 
