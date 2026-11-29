@@ -1,15 +1,11 @@
 
-using System;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
-
-using AgriConnectApi.Data;
 using AgriConnectApi.DTOs.AgricultureOfficer;
-using AgriConnectApi.Models;
-
+using AgriConnectApi.IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AgriConnectApi.Controllers
 {
@@ -18,16 +14,18 @@ namespace AgriConnectApi.Controllers
     [Authorize(Roles = "AgricultureOfficer")]
     public class AgricultureOfficersController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IOfficerProfileService _profileService;
 
-        public AgricultureOfficersController(AppDbContext context)
+        public AgricultureOfficersController(
+            IOfficerProfileService profileService)
         {
-            _context = context;
+            _profileService = profileService;
         }
 
         // GET: api/agricultureofficers/me
         [HttpGet("me")]
-        public async Task<IActionResult> GetMyProfile()
+        public async Task<IActionResult> GetMyProfile(
+            CancellationToken cancellationToken)
         {
             int? userId = GetCurrentUserId();
 
@@ -39,33 +37,39 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
-            var officer = await _context.AgricultureOfficers
-                .AsNoTracking()
-                .FirstOrDefaultAsync(o => o.UserId == userId);
+            var result = await _profileService.GetMyProfileAsync(
+                userId.Value,
+                cancellationToken);
 
-            if (officer == null)
+            return result.Status switch
             {
-                return NotFound(new
-                {
-                    message = "Agriculture Officer profile not found."
-                });
-            }
+                OfficerProfileResultStatus.Success =>
+                    Ok(result.Profile),
 
-            if (!officer.IsActive)
-            {
-                return StatusCode(403, new
-                {
-                    message = "Officer profile is inactive."
-                });
-            }
+                OfficerProfileResultStatus.NotFound =>
+                    NotFound(new
+                    {
+                        message = "Agriculture Officer profile not found."
+                    }),
 
-            return Ok(ToProfileDto(officer));
+                OfficerProfileResultStatus.Inactive =>
+                    StatusCode(403, new
+                    {
+                        message = "Officer profile is inactive."
+                    }),
+
+                _ => StatusCode(500, new
+                {
+                    message = "Unexpected profile result."
+                })
+            };
         }
 
         // PUT: api/agricultureofficers/me
         [HttpPut("me")]
         public async Task<IActionResult> UpdateMyProfile(
-            [FromBody] UpdateOfficerProfileDto dto)
+            [FromBody] UpdateOfficerProfileDto dto,
+            CancellationToken cancellationToken)
         {
             int? userId = GetCurrentUserId();
 
@@ -77,77 +81,53 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
-            var officer = await _context.AgricultureOfficers
-                .FirstOrDefaultAsync(o => o.UserId == userId);
+            var result = await _profileService.UpdateMyProfileAsync(
+                userId.Value,
+                dto,
+                cancellationToken);
 
-            if (officer == null)
+            return result.Status switch
             {
-                return NotFound(new
+                OfficerProfileResultStatus.Success =>
+                    Ok(new
+                    {
+                        message = "Officer profile updated successfully.",
+                        profile = result.Profile
+                    }),
+
+                OfficerProfileResultStatus.NotFound =>
+                    NotFound(new
+                    {
+                        message = "Agriculture Officer profile not found."
+                    }),
+
+                OfficerProfileResultStatus.Inactive =>
+                    StatusCode(403, new
+                    {
+                        message = "Officer profile is inactive."
+                    }),
+
+                OfficerProfileResultStatus.InvalidFullName =>
+                    BadRequest(new
+                    {
+                        message = "Full name is required."
+                    }),
+
+                _ => StatusCode(500, new
                 {
-                    message = "Agriculture Officer profile not found."
-                });
-            }
-
-            if (!officer.IsActive)
-            {
-                return StatusCode(403, new
-                {
-                    message = "Officer profile is inactive."
-                });
-            }
-
-            if (string.IsNullOrWhiteSpace(dto.FullName))
-            {
-                return BadRequest(new
-                {
-                    message = "Full name is required."
-                });
-            }
-
-            officer.FullName = dto.FullName.Trim();
-            officer.Specialization = dto.Specialization?.Trim();
-            officer.District = dto.District?.Trim();
-            officer.Office = dto.Office?.Trim();
-            officer.ContactNumber = dto.ContactNumber?.Trim();
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                message = "Officer profile updated successfully.",
-                profile = ToProfileDto(officer)
-            });
+                    message = "Unexpected profile result."
+                })
+            };
         }
 
-        // Retrieve UserId from authenticated JWT
         private int? GetCurrentUserId()
         {
             string? value = User.FindFirstValue(
-                ClaimTypes.NameIdentifier
-            );
+                ClaimTypes.NameIdentifier);
 
             return int.TryParse(value, out int userId)
                 ? userId
                 : null;
-        }
-
-        // Convert entity to response DTO
-        private static OfficerProfileDto ToProfileDto(
-            AgricultureOfficer officer)
-        {
-            return new OfficerProfileDto
-            {
-                OfficerId = officer.OfficerId,
-                UserId = officer.UserId,
-                FullName = officer.FullName,
-                EmployeeNumber = officer.EmployeeNumber,
-                Specialization = officer.Specialization,
-                District = officer.District,
-                Office = officer.Office,
-                ContactNumber = officer.ContactNumber,
-                IsActive = officer.IsActive,
-                CreatedAt = officer.CreatedAt
-            };
         }
     }
 }
