@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - AgriConnect</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-page="users">
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+            <h2>AgriConnect</h2>
+            <p>Administration Panel</p>
+
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="officers.html">Agriculture Officers</a>
+                <a class="active" href="users.html">
+                    User Management
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="page-heading">
+                <h1>User Management</h1>
+                <p>Administration of registered platform users.</p>
+            </header>
+
+            <section class="panel">
+                <h2>Account Management</h2>
+
+                <p>
+                    User listing and Agriculture Officer account
+                    registration will be connected to the team's
+                    shared User and authentication implementation.
+                </p>
+
+                <p id="page-status" class="status" role="status">
+                    Integration pending.
+                </p>
+
+                <button type="button" disabled>
+                    Register Agriculture Officer — Pending
+                </button>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../js/admin-api.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
