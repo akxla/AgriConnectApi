@@ -1,5 +1,6 @@
 
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
 
 using AgriConnectApi.IServices;
@@ -24,9 +25,10 @@ namespace AgriConnectApi.Controllers
 
         // GET: api/agricultureofficers/dashboard
         [HttpGet]
-        public async Task<IActionResult> GetDashboard()
+        public async Task<IActionResult> GetDashboard(
+            CancellationToken cancellationToken)
         {
-            // Get user identity from the JWT
+            // Step 1: Retrieve authenticated UserId.
             string? claimValue = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
@@ -38,10 +40,13 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
-            // Request dashboard data from the service
+            // Step 2: Request dashboard data from the service.
             var dashboard = await _dashboardService
-                .GetDashboardAsync(userId);
+                .GetDashboardAsync(
+                    userId,
+                    cancellationToken);
 
+            // Step 3: Check whether an active Officer exists.
             if (dashboard == null)
             {
                 return NotFound(new
@@ -51,6 +56,7 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
+            // Step 4: Return dashboard statistics.
             return Ok(dashboard);
         }
     }
