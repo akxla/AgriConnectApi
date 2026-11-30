@@ -26,7 +26,7 @@ namespace AgriConnectApi.Controllers
         }
 
         // GET: api/recommendations
-        // Public users see only published recommendations
+        // Public users can view only published recommendations.
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> GetAll()
@@ -52,6 +52,7 @@ namespace AgriConnectApi.Controllers
         }
 
         // GET: api/recommendations/5
+        // Public users can view a published recommendation by ID.
         [HttpGet("{id:int}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetById(int id)
@@ -74,6 +75,7 @@ namespace AgriConnectApi.Controllers
         }
 
         // GET: api/recommendations/mine
+        // Officers can view their own recommendations.
         [HttpGet("mine")]
         [Authorize(Roles = "AgricultureOfficer")]
         public async Task<IActionResult> GetMine()
@@ -81,7 +83,9 @@ namespace AgriConnectApi.Controllers
             var officer = await GetCurrentOfficerAsync();
 
             if (officer == null)
+            {
                 return Forbid();
+            }
 
             var recommendations = await _context.Recommendations
                 .AsNoTracking()
@@ -104,6 +108,7 @@ namespace AgriConnectApi.Controllers
         }
 
         // POST: api/recommendations
+        // Create a new recommendation.
         [HttpPost]
         [Authorize(Roles = "AgricultureOfficer")]
         public async Task<IActionResult> Create(
@@ -112,10 +117,17 @@ namespace AgriConnectApi.Controllers
             var officer = await GetCurrentOfficerAsync();
 
             if (officer == null)
+            {
                 return Forbid();
+            }
 
-            if (string.IsNullOrWhiteSpace(dto.Title) ||
-                string.IsNullOrWhiteSpace(dto.Description))
+            // Normalize input before saving.
+            string title = dto.Title?.Trim() ?? string.Empty;
+            string description = dto.Description?.Trim() ?? string.Empty;
+
+            // Validate required fields.
+            if (string.IsNullOrWhiteSpace(title) ||
+                string.IsNullOrWhiteSpace(description))
             {
                 return BadRequest(new
                 {
@@ -123,12 +135,21 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
+            // Validate title length after trimming.
+            if (title.Length > 150)
+            {
+                return BadRequest(new
+                {
+                    message = "Title cannot exceed 150 characters."
+                });
+            }
+
             var recommendation = new Recommendation
             {
                 OfficerId = officer.OfficerId,
-                Title = dto.Title.Trim(),
-                Description = dto.Description.Trim(),
-                Category = dto.Category?.Trim(),
+                Title = title,
+                Description = description,
+                Category = NormalizeOptional(dto.Category),
                 Status = dto.Status,
                 CreatedAt = DateTime.UtcNow
             };
@@ -146,6 +167,7 @@ namespace AgriConnectApi.Controllers
         }
 
         // PUT: api/recommendations/5
+        // Update an existing recommendation owned by the officer.
         [HttpPut("{id:int}")]
         [Authorize(Roles = "AgricultureOfficer")]
         public async Task<IActionResult> Update(
@@ -155,21 +177,40 @@ namespace AgriConnectApi.Controllers
             var officer = await GetCurrentOfficerAsync();
 
             if (officer == null)
+            {
                 return Forbid();
+            }
 
+            // Find only a recommendation owned by this officer.
             var recommendation = await _context.Recommendations
                 .FirstOrDefaultAsync(r =>
                     r.RecommendationId == id &&
                     r.OfficerId == officer.OfficerId);
 
             if (recommendation == null)
+            {
                 return NotFound(new
                 {
                     message = "Your recommendation was not found."
                 });
+            }
 
-            if (string.IsNullOrWhiteSpace(dto.Title) ||
-                string.IsNullOrWhiteSpace(dto.Description))
+            // Archived recommendations cannot be edited or republished.
+            if (recommendation.Status == "Archived")
+            {
+                return Conflict(new
+                {
+                    message = "Archived recommendations cannot be updated."
+                });
+            }
+
+            // Normalize input before updating.
+            string title = dto.Title?.Trim() ?? string.Empty;
+            string description = dto.Description?.Trim() ?? string.Empty;
+
+            // Validate required fields.
+            if (string.IsNullOrWhiteSpace(title) ||
+                string.IsNullOrWhiteSpace(description))
             {
                 return BadRequest(new
                 {
@@ -177,9 +218,18 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
-            recommendation.Title = dto.Title.Trim();
-            recommendation.Description = dto.Description.Trim();
-            recommendation.Category = dto.Category?.Trim();
+            // Validate title length after trimming.
+            if (title.Length > 150)
+            {
+                return BadRequest(new
+                {
+                    message = "Title cannot exceed 150 characters."
+                });
+            }
+
+            recommendation.Title = title;
+            recommendation.Description = description;
+            recommendation.Category = NormalizeOptional(dto.Category);
             recommendation.Status = dto.Status;
             recommendation.UpdatedAt = DateTime.UtcNow;
 
@@ -193,7 +243,7 @@ namespace AgriConnectApi.Controllers
         }
 
         // DELETE: api/recommendations/5
-        // Soft delete: archive rather than physically delete
+        // Soft delete by archiving rather than deleting the database record.
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "AgricultureOfficer")]
         public async Task<IActionResult> Archive(int id)
@@ -201,7 +251,9 @@ namespace AgriConnectApi.Controllers
             var officer = await GetCurrentOfficerAsync();
 
             if (officer == null)
+            {
                 return Forbid();
+            }
 
             var recommendation = await _context.Recommendations
                 .FirstOrDefaultAsync(r =>
@@ -209,11 +261,14 @@ namespace AgriConnectApi.Controllers
                     r.OfficerId == officer.OfficerId);
 
             if (recommendation == null)
+            {
                 return NotFound(new
                 {
                     message = "Your recommendation was not found."
                 });
+            }
 
+            // Prevent archiving the same recommendation twice.
             if (recommendation.Status == "Archived")
             {
                 return BadRequest(new
@@ -233,15 +288,16 @@ namespace AgriConnectApi.Controllers
             });
         }
 
-        // Find the current officer using the JWT's UserId
-        private async Task<AgricultureOfficer?>
-            GetCurrentOfficerAsync()
+        // Retrieve the active officer using the authenticated UserId.
+        private async Task<AgricultureOfficer?> GetCurrentOfficerAsync()
         {
             var claimValue = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(claimValue, out int userId))
+            {
                 return null;
+            }
 
             return await _context.AgricultureOfficers
                 .AsNoTracking()
@@ -249,7 +305,15 @@ namespace AgriConnectApi.Controllers
                     o.UserId == userId && o.IsActive);
         }
 
-        // Convert database entity into response DTO
+        // Convert whitespace-only optional text to null.
+        private static string? NormalizeOptional(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                ? null
+                : value.Trim();
+        }
+
+        // Convert the database entity into a response DTO.
         private static RecommendationResponseDto ToDto(
             Recommendation recommendation)
         {
