@@ -1,16 +1,11 @@
 
-using System;
-using System.Linq;
 using System.Security.Claims;
+using System.Threading;
 using System.Threading.Tasks;
-
-using AgriConnectApi.Data;
-using AgriConnectApi.Models;
 using AgriConnectApi.DTOs.Recommendation;
-
+using AgriConnectApi.IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace AgriConnectApi.Controllers
 {
@@ -18,50 +13,39 @@ namespace AgriConnectApi.Controllers
     [Route("api/recommendations")]
     public class RecommendationsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly IRecommendationService _recommendationService;
 
-        public RecommendationsController(AppDbContext context)
+        public RecommendationsController(
+            IRecommendationService recommendationService)
         {
-            _context = context;
+            _recommendationService = recommendationService;
         }
 
         // GET: api/recommendations
-        // Public users can view only published recommendations.
+        // Public users can view published recommendations.
         [HttpGet]
         [AllowAnonymous]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAll(
+            CancellationToken cancellationToken)
         {
-            var recommendations = await _context.Recommendations
-                .AsNoTracking()
-                .Where(r => r.Status == "Published")
-                .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new RecommendationResponseDto
-                {
-                    RecommendationId = r.RecommendationId,
-                    OfficerId = r.OfficerId,
-                    Title = r.Title,
-                    Description = r.Description,
-                    Category = r.Category,
-                    Status = r.Status,
-                    CreatedAt = r.CreatedAt,
-                    UpdatedAt = r.UpdatedAt
-                })
-                .ToListAsync();
+            var recommendations =
+                await _recommendationService.GetPublishedAsync(
+                    cancellationToken);
 
             return Ok(recommendations);
         }
 
         // GET: api/recommendations/5
-        // Public users can view a published recommendation by ID.
         [HttpGet("{id:int}")]
         [AllowAnonymous]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GetById(
+            int id,
+            CancellationToken cancellationToken)
         {
-            var recommendation = await _context.Recommendations
-                .AsNoTracking()
-                .FirstOrDefaultAsync(r =>
-                    r.RecommendationId == id &&
-                    r.Status == "Published");
+            var recommendation =
+                await _recommendationService.GetPublishedByIdAsync(
+                    id,
+                    cancellationToken);
 
             if (recommendation == null)
             {
@@ -71,263 +55,217 @@ namespace AgriConnectApi.Controllers
                 });
             }
 
-            return Ok(ToDto(recommendation));
+            return Ok(recommendation);
         }
 
         // GET: api/recommendations/mine
-        // Officers can view their own recommendations.
         [HttpGet("mine")]
         [Authorize(Roles = "AgricultureOfficer")]
-        public async Task<IActionResult> GetMine()
+        public async Task<IActionResult> GetMine(
+            CancellationToken cancellationToken)
         {
-            var officer = await GetCurrentOfficerAsync();
+            int? userId = GetCurrentUserId();
 
-            if (officer == null)
+            if (userId == null)
             {
                 return Forbid();
             }
 
-            var recommendations = await _context.Recommendations
-                .AsNoTracking()
-                .Where(r => r.OfficerId == officer.OfficerId)
-                .OrderByDescending(r => r.CreatedAt)
-                .Select(r => new RecommendationResponseDto
-                {
-                    RecommendationId = r.RecommendationId,
-                    OfficerId = r.OfficerId,
-                    Title = r.Title,
-                    Description = r.Description,
-                    Category = r.Category,
-                    Status = r.Status,
-                    CreatedAt = r.CreatedAt,
-                    UpdatedAt = r.UpdatedAt
-                })
-                .ToListAsync();
+            var result = await _recommendationService.GetMineAsync(
+                userId.Value,
+                cancellationToken);
 
-            return Ok(recommendations);
+            if (result.Status ==
+                RecommendationResultStatus.OfficerUnavailable)
+            {
+                return Forbid();
+            }
+
+            if (result.Status != RecommendationResultStatus.Success)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Unexpected recommendation result."
+                });
+            }
+
+            return Ok(result.Recommendations);
         }
 
         // POST: api/recommendations
-        // Create a new recommendation.
         [HttpPost]
         [Authorize(Roles = "AgricultureOfficer")]
         public async Task<IActionResult> Create(
-            [FromBody] CreateRecommendationDto dto)
+            [FromBody] CreateRecommendationDto dto,
+            CancellationToken cancellationToken)
         {
-            var officer = await GetCurrentOfficerAsync();
+            int? userId = GetCurrentUserId();
 
-            if (officer == null)
+            if (userId == null)
             {
                 return Forbid();
             }
 
-            // Normalize input before saving.
-            string title = dto.Title?.Trim() ?? string.Empty;
-            string description = dto.Description?.Trim() ?? string.Empty;
+            var result = await _recommendationService.CreateAsync(
+                userId.Value,
+                dto,
+                cancellationToken);
 
-            // Validate required fields.
-            if (string.IsNullOrWhiteSpace(title) ||
-                string.IsNullOrWhiteSpace(description))
+            if (result.Status ==
+                RecommendationResultStatus.OfficerUnavailable)
+            {
+                return Forbid();
+            }
+
+            if (result.Status ==
+                RecommendationResultStatus.InvalidInput)
             {
                 return BadRequest(new
                 {
-                    message = "Title and description are required."
+                    message = result.Error
                 });
             }
 
-            // Validate title length after trimming.
-            if (title.Length > 150)
+            if (result.Status != RecommendationResultStatus.Success ||
+                result.Recommendation == null)
             {
-                return BadRequest(new
+                return StatusCode(500, new
                 {
-                    message = "Title cannot exceed 150 characters."
+                    message = "Unexpected recommendation result."
                 });
             }
-
-            var recommendation = new Recommendation
-            {
-                OfficerId = officer.OfficerId,
-                Title = title,
-                Description = description,
-                Category = NormalizeOptional(dto.Category),
-                Status = dto.Status,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _context.Recommendations.Add(recommendation);
-            await _context.SaveChangesAsync();
 
             return Created(
-                $"/api/recommendations/{recommendation.RecommendationId}",
+                $"/api/recommendations/{result.Recommendation.RecommendationId}",
                 new
                 {
                     message = "Recommendation created successfully.",
-                    recommendation = ToDto(recommendation)
+                    recommendation = result.Recommendation
                 });
         }
 
         // PUT: api/recommendations/5
-        // Update an existing recommendation owned by the officer.
         [HttpPut("{id:int}")]
         [Authorize(Roles = "AgricultureOfficer")]
         public async Task<IActionResult> Update(
             int id,
-            [FromBody] UpdateRecommendationDto dto)
+            [FromBody] UpdateRecommendationDto dto,
+            CancellationToken cancellationToken)
         {
-            var officer = await GetCurrentOfficerAsync();
+            int? userId = GetCurrentUserId();
 
-            if (officer == null)
+            if (userId == null)
             {
                 return Forbid();
             }
 
-            // Find only a recommendation owned by this officer.
-            var recommendation = await _context.Recommendations
-                .FirstOrDefaultAsync(r =>
-                    r.RecommendationId == id &&
-                    r.OfficerId == officer.OfficerId);
+            var result = await _recommendationService.UpdateAsync(
+                userId.Value,
+                id,
+                dto,
+                cancellationToken);
 
-            if (recommendation == null)
+            switch (result.Status)
             {
-                return NotFound(new
-                {
-                    message = "Your recommendation was not found."
-                });
+                case RecommendationResultStatus.OfficerUnavailable:
+                    return Forbid();
+
+                case RecommendationResultStatus.NotFound:
+                    return NotFound(new
+                    {
+                        message = "Your recommendation was not found."
+                    });
+
+                case RecommendationResultStatus.Archived:
+                    return Conflict(new
+                    {
+                        message = "Archived recommendations cannot be updated."
+                    });
+
+                case RecommendationResultStatus.InvalidInput:
+                    return BadRequest(new
+                    {
+                        message = result.Error
+                    });
+
+                case RecommendationResultStatus.Success:
+                    if (result.Recommendation == null)
+                    {
+                        break;
+                    }
+
+                    return Ok(new
+                    {
+                        message = "Recommendation updated successfully.",
+                        recommendation = result.Recommendation
+                    });
             }
 
-            // Archived recommendations cannot be edited or republished.
-            if (recommendation.Status == "Archived")
+            return StatusCode(500, new
             {
-                return Conflict(new
-                {
-                    message = "Archived recommendations cannot be updated."
-                });
-            }
-
-            // Normalize input before updating.
-            string title = dto.Title?.Trim() ?? string.Empty;
-            string description = dto.Description?.Trim() ?? string.Empty;
-
-            // Validate required fields.
-            if (string.IsNullOrWhiteSpace(title) ||
-                string.IsNullOrWhiteSpace(description))
-            {
-                return BadRequest(new
-                {
-                    message = "Title and description are required."
-                });
-            }
-
-            // Validate title length after trimming.
-            if (title.Length > 150)
-            {
-                return BadRequest(new
-                {
-                    message = "Title cannot exceed 150 characters."
-                });
-            }
-
-            recommendation.Title = title;
-            recommendation.Description = description;
-            recommendation.Category = NormalizeOptional(dto.Category);
-            recommendation.Status = dto.Status;
-            recommendation.UpdatedAt = DateTime.UtcNow;
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                message = "Recommendation updated successfully.",
-                recommendation = ToDto(recommendation)
+                message = "Unexpected recommendation result."
             });
         }
 
         // DELETE: api/recommendations/5
-        // Soft delete by archiving rather than deleting the database record.
+        // Soft delete: mark the recommendation as Archived.
         [HttpDelete("{id:int}")]
         [Authorize(Roles = "AgricultureOfficer")]
-        public async Task<IActionResult> Archive(int id)
+        public async Task<IActionResult> Archive(
+            int id,
+            CancellationToken cancellationToken)
         {
-            var officer = await GetCurrentOfficerAsync();
+            int? userId = GetCurrentUserId();
 
-            if (officer == null)
+            if (userId == null)
             {
                 return Forbid();
             }
 
-            var recommendation = await _context.Recommendations
-                .FirstOrDefaultAsync(r =>
-                    r.RecommendationId == id &&
-                    r.OfficerId == officer.OfficerId);
+            var result = await _recommendationService.ArchiveAsync(
+                userId.Value,
+                id,
+                cancellationToken);
 
-            if (recommendation == null)
+            switch (result.Status)
             {
-                return NotFound(new
-                {
-                    message = "Your recommendation was not found."
-                });
+                case RecommendationResultStatus.OfficerUnavailable:
+                    return Forbid();
+
+                case RecommendationResultStatus.NotFound:
+                    return NotFound(new
+                    {
+                        message = "Your recommendation was not found."
+                    });
+
+                case RecommendationResultStatus.AlreadyArchived:
+                    return BadRequest(new
+                    {
+                        message = "Recommendation is already archived."
+                    });
+
+                case RecommendationResultStatus.Success:
+                    return Ok(new
+                    {
+                        message = "Recommendation archived successfully."
+                    });
             }
 
-            // Prevent archiving the same recommendation twice.
-            if (recommendation.Status == "Archived")
+            return StatusCode(500, new
             {
-                return BadRequest(new
-                {
-                    message = "Recommendation is already archived."
-                });
-            }
-
-            recommendation.Status = "Archived";
-            recommendation.UpdatedAt = DateTime.UtcNow;
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                message = "Recommendation archived successfully."
+                message = "Unexpected recommendation result."
             });
         }
 
-        // Retrieve the active officer using the authenticated UserId.
-        private async Task<AgricultureOfficer?> GetCurrentOfficerAsync()
+        // Read UserId from the authenticated JWT principal.
+        private int? GetCurrentUserId()
         {
-            var claimValue = User.FindFirstValue(
+            string? claimValue = User.FindFirstValue(
                 ClaimTypes.NameIdentifier);
 
-            if (!int.TryParse(claimValue, out int userId))
-            {
-                return null;
-            }
-
-            return await _context.AgricultureOfficers
-                .AsNoTracking()
-                .FirstOrDefaultAsync(o =>
-                    o.UserId == userId && o.IsActive);
-        }
-
-        // Convert whitespace-only optional text to null.
-        private static string? NormalizeOptional(string? value)
-        {
-            return string.IsNullOrWhiteSpace(value)
-                ? null
-                : value.Trim();
-        }
-
-        // Convert the database entity into a response DTO.
-        private static RecommendationResponseDto ToDto(
-            Recommendation recommendation)
-        {
-            return new RecommendationResponseDto
-            {
-                RecommendationId = recommendation.RecommendationId,
-                OfficerId = recommendation.OfficerId,
-                Title = recommendation.Title,
-                Description = recommendation.Description,
-                Category = recommendation.Category,
-                Status = recommendation.Status,
-                CreatedAt = recommendation.CreatedAt,
-                UpdatedAt = recommendation.UpdatedAt
-            };
+            return int.TryParse(claimValue, out int userId)
+                ? userId
+                : null;
         }
     }
 }
