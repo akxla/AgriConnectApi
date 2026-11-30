@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace AgriConnectApi.Entities;
+namespace AgriConnectApi.Models;
 
         public class Quotation
     {
