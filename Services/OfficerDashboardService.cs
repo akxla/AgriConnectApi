@@ -1,5 +1,6 @@
 
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 using AgriConnectApi.Data;
@@ -21,40 +22,45 @@ namespace AgriConnectApi.Services
         }
 
         public async Task<OfficerDashboardDto?> GetDashboardAsync(
-            int userId)
+            int userId,
+            CancellationToken cancellationToken = default)
         {
-            // Step 1: Find the logged-in officer
+            // Step 1: Find the active Agriculture Officer.
             var officer = await _context.AgricultureOfficers
                 .AsNoTracking()
-                .FirstOrDefaultAsync(o =>
-                    o.UserId == userId && o.IsActive);
+                .FirstOrDefaultAsync(
+                    o => o.UserId == userId && o.IsActive,
+                    cancellationToken);
 
             if (officer == null)
             {
                 return null;
             }
 
-            // Step 2: Select only this officer's recommendations
+            // Step 2: Filter recommendations by OfficerId.
             var recommendations = _context.Recommendations
                 .AsNoTracking()
                 .Where(r => r.OfficerId == officer.OfficerId);
 
-            // Step 3: Count all recommendations
-            int total = await recommendations.CountAsync();
+            // Step 3: Calculate all counts in one database query.
+            var statistics = await recommendations
+                .GroupBy(r => 1)
+                .Select(group => new
+                {
+                    Total = group.Count(),
 
-            // Step 4: Count published recommendations
-            int published = await recommendations
-                .CountAsync(r => r.Status == "Published");
+                    Published = group.Count(
+                        r => r.Status == "Published"),
 
-            // Step 5: Count draft recommendations
-            int drafts = await recommendations
-                .CountAsync(r => r.Status == "Draft");
+                    Drafts = group.Count(
+                        r => r.Status == "Draft"),
 
-            // Step 6: Count archived recommendations
-            int archived = await recommendations
-                .CountAsync(r => r.Status == "Archived");
+                    Archived = group.Count(
+                        r => r.Status == "Archived")
+                })
+                .FirstOrDefaultAsync(cancellationToken);
 
-            // Step 7: Retrieve the latest five recommendations
+            // Step 4: Retrieve the five latest recommendations.
             var recent = await recommendations
                 .OrderByDescending(r => r.CreatedAt)
                 .ThenByDescending(r => r.RecommendationId)
@@ -67,9 +73,9 @@ namespace AgriConnectApi.Services
                     Status = r.Status,
                     CreatedAt = r.CreatedAt
                 })
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
-            // Step 8: Return dashboard data
+            // Step 5: Create the dashboard response.
             return new OfficerDashboardDto
             {
                 OfficerId = officer.OfficerId,
@@ -78,10 +84,10 @@ namespace AgriConnectApi.Services
                 Specialization = officer.Specialization,
                 District = officer.District,
 
-                TotalRecommendations = total,
-                PublishedRecommendations = published,
-                DraftRecommendations = drafts,
-                ArchivedRecommendations = archived,
+                TotalRecommendations = statistics?.Total ?? 0,
+                PublishedRecommendations = statistics?.Published ?? 0,
+                DraftRecommendations = statistics?.Drafts ?? 0,
+                ArchivedRecommendations = statistics?.Archived ?? 0,
 
                 RecentRecommendations = recent
             };
