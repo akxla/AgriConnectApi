@@ -43,6 +43,10 @@ builder.Services.AddScoped<
     IOfficerProfileService,
     OfficerProfileService>();
 
+    builder.Services.AddScoped<
+    IRecommendationService,
+    RecommendationService>();
+
 
 var app = builder.Build();
 
