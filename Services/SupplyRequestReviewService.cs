@@ -10,29 +10,37 @@ namespace AgriConnectApi.Services
         public string? ValidateReviewDecision(
             ReviewSupplyRequestDto dto)
         {
-            // Check that review information was provided
+            // Step 1: Verify that review details were provided.
             if (dto == null)
             {
                 return "Review details are required.";
             }
 
-            // Check whether the decision is supported
+            // Step 2: Validate the review decision.
             if (dto.Decision != "Approved" &&
                 dto.Decision != "Rejected")
             {
                 return "Decision must be Approved or Rejected.";
             }
 
-            // A rejected request must have an explanation
+            // Step 3: Normalize remarks for validation.
+            string? remarks = dto.Remarks?.Trim();
+
+            // Step 4: Check the maximum allowed remarks length.
+            if (remarks != null && remarks.Length > 500)
+            {
+                return "Review remarks cannot exceed 500 characters.";
+            }
+
+            // Step 5: Require an explanation for rejected requests.
             if (dto.Decision == "Rejected" &&
-                string.IsNullOrWhiteSpace(dto.Remarks))
+                string.IsNullOrWhiteSpace(remarks))
             {
                 return "A rejection reason is required.";
             }
 
-            // Valid request
+            // Step 6: Validation successful.
             return null;
         }
     }
 }
-
