@@ -1,17 +1,21 @@
 
 initializeOfficerLayout("dashboard", "Officer Dashboard");
 
+
 function formatDate(value) {
-    if (!value) return "—";
+    if (!value) {
+        return "N/A";
+    }
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-        return "—";
+        return "N/A";
     }
 
     return date.toLocaleDateString();
 }
+
 
 async function loadDashboard() {
     const tableBody =
