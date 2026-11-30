@@ -1,95 +1,202 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Recommendations - AgriConnect</title>
+
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/officer.css">
 </head>
+
 <body>
 
 <div class="app-layout">
-    <nav class="sidebar" id="sidebar"
-         aria-label="Officer navigation"></nav>
+
+    <!-- Officer Sidebar Navigation -->
+    <nav class="sidebar"
+         id="sidebar"
+         aria-label="Officer navigation">
+    </nav>
 
     <div class="main-area">
+
+        <!-- Page Header -->
         <header class="topbar">
             <h1 id="page-title">Recommendations</h1>
             <span>Agriculture Officer</span>
         </header>
 
         <main class="page-content">
-            <div id="message" class="message" hidden></div>
 
-            <section class="card">
-                <h2 id="form-title">Create Recommendation</h2>
+            <!-- Success and Error Messages -->
+            <div
+                id="message"
+                class="message"
+                role="status"
+                aria-live="polite"
+                hidden>
+            </div>
+
+            <!-- Create / Edit Recommendation Form -->
+            <section class="card"
+                     aria-labelledby="form-title">
+
+                <h2 id="form-title">
+                    Create Recommendation
+                </h2>
 
                 <form id="recommendation-form">
+
+                    <!-- Title -->
                     <div class="form-group">
-                        <label for="title">Title</label>
-                        <input type="text" id="title"
-                               maxlength="150" required>
+                        <label for="title">
+                            Title
+                        </label>
+
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            maxlength="150"
+                            placeholder="Enter recommendation title"
+                            autocomplete="off"
+                            required>
                     </div>
 
+                    <!-- Description -->
                     <div class="form-group">
-                        <label for="description">Description</label>
-                        <textarea id="description" required></textarea>
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows="5"
+                            placeholder="Enter recommendation details"
+                            required></textarea>
                     </div>
 
                     <div class="form-grid">
+
+                        <!-- Category -->
                         <div class="form-group">
-                            <label for="category">Category</label>
-                            <input type="text" id="category"
-                                   maxlength="50">
+                            <label for="category">
+                                Category
+                            </label>
+
+                            <input
+                                type="text"
+                                id="category"
+                                name="category"
+                                maxlength="50"
+                                placeholder="Enter category"
+                                autocomplete="off">
                         </div>
 
+                        <!-- Recommendation Status -->
                         <div class="form-group">
-                            <label for="status">Status</label>
-                            <select id="status">
-                                <option value="Draft">Draft</option>
+                            <label for="status">
+                                Status
+                            </label>
+
+                            <select
+                                id="status"
+                                name="status"
+                                required>
+
+                                <option value="Draft">
+                                    Draft
+                                </option>
+
                                 <option value="Published">
                                     Published
                                 </option>
+
                             </select>
                         </div>
+
                     </div>
 
+                    <!-- Form Actions -->
                     <div class="actions">
-                        <button type="submit" class="btn"
-                                id="save-recommendation">
+
+                        <button
+                            type="submit"
+                            class="btn"
+                            id="save-recommendation">
+
                             Save Recommendation
+
                         </button>
 
-                        <button type="button"
-                                class="btn btn-secondary"
-                                id="cancel-edit" hidden>
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            id="cancel-edit"
+                            hidden>
+
                             Cancel Edit
+
                         </button>
+
                     </div>
+
                 </form>
+
             </section>
 
-            <section class="card">
+            <!-- Officer Recommendations List -->
+            <section class="card"
+                     aria-labelledby="recommendations-heading">
+
                 <div class="section-heading">
-                    <h2>My Recommendations</h2>
-                    <button type="button"
-                            class="btn btn-secondary"
-                            id="refresh-recommendations">
+
+                    <h2 id="recommendations-heading">
+                        My Recommendations
+                    </h2>
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        id="refresh-recommendations">
+
                         Refresh
+
                     </button>
+
                 </div>
 
                 <div class="table-container">
+
                     <table>
+
                         <thead>
                             <tr>
-                                <th>Title</th>
-                                <th>Category</th>
-                                <th>Status</th>
-                                <th>Created</th>
-                                <th>Actions</th>
+                                <th scope="col">
+                                    Title
+                                </th>
+
+                                <th scope="col">
+                                    Category
+                                </th>
+
+                                <th scope="col">
+                                    Status
+                                </th>
+
+                                <th scope="col">
+                                    Created
+                                </th>
+
+                                <th scope="col">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
 
@@ -100,15 +207,28 @@
                                 </td>
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
+
             </section>
+
         </main>
+
     </div>
+
 </div>
 
+<!-- Shared API Helper -->
 <script src="../js/api.js"></script>
+
+<!-- Shared Officer Layout -->
 <script src="../js/layout.js"></script>
+
+<!-- Recommendations Page Logic -->
 <script src="../js/recommendations.js"></script>
+
 </body>
 </html>
+
