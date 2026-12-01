@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AgriConnectApi.Models;
 
@@ -12,6 +13,9 @@ namespace AgriConnectApi.Models;
 
         [Required]
         public int SupplierID { get; set; }
+
+        [ForeignKey(nameof(SupplierID))]
+        public User? Supplier { get; set; }
 
         [Required]
         public decimal PricePerUnit { get; set; }
