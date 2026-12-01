@@ -1,20 +1,26 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Supply Request Review - AgriConnect</title>
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/officer.css">
 </head>
+
 <body>
 
 <div class="app-layout">
 
-    <nav class="sidebar" id="sidebar"
-         aria-label="Officer navigation"></nav>
+    <nav class="sidebar"
+         id="sidebar"
+         aria-label="Officer navigation">
+    </nav>
 
     <div class="main-area">
 
@@ -25,28 +31,39 @@
 
         <main class="page-content">
 
-            <div id="message" class="message" hidden></div>
+            <div id="message"
+                 class="message"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
 
-            <section class="card">
+            <section class="card"
+                     aria-labelledby="pending-requests-heading">
 
                 <div class="section-heading">
-                    <h2>Pending Supply Requests</h2>
+
+                    <h2 id="pending-requests-heading">
+                        Pending Supply Requests
+                    </h2>
 
                     <button type="button"
                             class="btn btn-secondary"
                             id="refresh-requests">
                         Refresh
                     </button>
+
                 </div>
 
                 <div class="table-container">
+
                     <table>
                         <thead>
                             <tr>
-                                <th>Request ID</th>
-                                <th>Farmer ID</th>
-                                <th>Status</th>
-                                <th>Action</th>
+                                <th scope="col">Request ID</th>
+                                <th scope="col">Farmer ID</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
                             </tr>
                         </thead>
 
@@ -58,71 +75,117 @@
                             </tr>
                         </tbody>
                     </table>
+
                 </div>
 
             </section>
 
-            <section class="card">
-                <h2>Review Supply Request</h2>
+            <section class="card"
+                     aria-labelledby="review-request-heading">
 
-                <p id="selected-request" class="muted">
+                <h2 id="review-request-heading">
+                    Review Supply Request
+                </h2>
+
+                <p id="selected-request"
+                   class="muted"
+                   aria-live="polite">
                     Select a supply request from the table.
                 </p>
 
-                <div class="card">
-                    <h2>Request Details</h2>
+                <div class="card"
+                     aria-labelledby="request-details-heading">
 
-                    <p id="request-details" class="muted">
-                        Product and quantity details will
-                        appear after backend integration.
+                    <h3 id="request-details-heading">
+                        Request Details
+                    </h3>
+
+                    <p id="request-details"
+                       class="muted"
+                       aria-live="polite">
+                        Product and quantity details will appear
+                        after backend integration.
                     </p>
+
                 </div>
 
                 <form id="review-form">
 
                     <div class="form-group">
+
                         <label for="review-decision">
                             Review Decision
                         </label>
 
-                        <select id="review-decision" required>
-                            <option value="">Select decision</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
+                        <select id="review-decision"
+                                name="decision"
+                                required>
+
+                            <option value="">
+                                Select decision
+                            </option>
+
+                            <option value="Approved">
+                                Approved
+                            </option>
+
+                            <option value="Rejected">
+                                Rejected
+                            </option>
+
                         </select>
+
                     </div>
 
                     <div class="form-group">
+
                         <label for="review-remarks">
                             Remarks
                         </label>
 
                         <textarea id="review-remarks"
+                                  name="remarks"
+                                  rows="4"
                                   maxlength="500"
-                                  placeholder="Enter a reason when rejecting"></textarea>
+                                  placeholder="Enter review remarks"></textarea>
+
+                        <small class="muted">
+                            A reason is required when rejecting a request.
+                            Maximum 500 characters.
+                        </small>
+
                     </div>
 
-                    <button type="submit"
-                            class="btn"
-                            id="submit-review"
-                            disabled>
-                        Submit Review
-                    </button>
+                    <div class="actions">
+
+                        <button type="submit"
+                                class="btn"
+                                id="submit-review"
+                                disabled>
+                            Submit Review
+                        </button>
+
+                    </div>
+
                 </form>
 
-                <p class="muted">
-                    Review submission will become available
-                    after the Farmer Supply Request API is integrated.
+                <p id="request-integration-status"
+                   class="muted"
+                   aria-live="polite">
+                    Checking supply request service availability...
                 </p>
+
             </section>
 
         </main>
+
     </div>
+
 </div>
 
 <script src="../js/api.js"></script>
 <script src="../js/layout.js"></script>
-<script src="../js/supply-requests.js"></script>
+<script src="../js/supplyrequests.js"></script>
 
 </body>
 </html>
