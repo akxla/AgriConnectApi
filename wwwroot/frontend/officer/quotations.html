@@ -1,20 +1,26 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>Quotation Verification - AgriConnect</title>
 
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/officer.css">
 </head>
+
 <body>
 
 <div class="app-layout">
 
-    <nav class="sidebar" id="sidebar"
-         aria-label="Officer navigation"></nav>
+    <nav class="sidebar"
+         id="sidebar"
+         aria-label="Officer navigation">
+    </nav>
 
     <div class="main-area">
 
@@ -25,26 +31,37 @@
 
         <main class="page-content">
 
-            <div id="message" class="message" hidden></div>
+            <div id="message"
+                 class="message"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
 
-            <section class="card">
+            <section class="card"
+                     aria-labelledby="pending-quotations-heading">
+
                 <div class="section-heading">
-                    <h2>Pending Quotations</h2>
+
+                    <h2 id="pending-quotations-heading">
+                        Pending Quotations
+                    </h2>
 
                     <button type="button"
                             class="btn btn-secondary"
                             id="refresh-quotations">
                         Refresh
                     </button>
+
                 </div>
 
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
-                                <th>Quotation ID</th>
-                                <th>Verification Status</th>
-                                <th>Action</th>
+                                <th scope="col">Quotation ID</th>
+                                <th scope="col">Verification Status</th>
+                                <th scope="col">Action</th>
                             </tr>
                         </thead>
 
@@ -57,12 +74,19 @@
                         </tbody>
                     </table>
                 </div>
+
             </section>
 
-            <section class="card">
-                <h2>Verify Quotation</h2>
+            <section class="card"
+                     aria-labelledby="verify-quotation-heading">
 
-                <p id="selected-quotation" class="muted">
+                <h2 id="verify-quotation-heading">
+                    Verify Quotation
+                </h2>
+
+                <p id="selected-quotation"
+                   class="muted"
+                   aria-live="polite">
                     Select a quotation from the table.
                 </p>
 
@@ -73,7 +97,9 @@
                             Verification Decision
                         </label>
 
-                        <select id="verification-decision" required>
+                        <select id="verification-decision"
+                                name="decision"
+                                required>
                             <option value="">Select decision</option>
                             <option value="Approved">Approved</option>
                             <option value="Rejected">Rejected</option>
@@ -86,22 +112,34 @@
                         </label>
 
                         <textarea id="verification-remarks"
+                                  name="remarks"
+                                  rows="4"
                                   maxlength="500"
                                   placeholder="Enter verification remarks"></textarea>
+
+                        <small class="muted">
+                            A reason is required when rejecting a quotation.
+                            Maximum 500 characters.
+                        </small>
                     </div>
 
-                    <button type="submit"
-                            class="btn"
-                            id="verify-button"
-                            disabled>
-                        Submit Verification
-                    </button>
+                    <div class="actions">
+                        <button type="submit"
+                                class="btn"
+                                id="verify-button"
+                                disabled>
+                            Submit Verification
+                        </button>
+                    </div>
+
                 </form>
 
-                <p class="muted">
-                    Verification submission will be enabled
-                    after Supplier Quotation API integration.
+                <p id="quotation-integration-status"
+                   class="muted"
+                   aria-live="polite">
+                    Checking quotation service availability...
                 </p>
+
             </section>
 
         </main>
