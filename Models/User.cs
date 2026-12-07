@@ -31,5 +31,7 @@ namespace AgriConnectApi.Models
         [Phone]
         [MaxLength(15)]
         public string PhoneNumber { get; set; } = string.Empty;
+
+        public ICollection<Quotation>? Quotations {get; set;}
     }
 }
