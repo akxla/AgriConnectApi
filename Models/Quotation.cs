@@ -10,6 +10,8 @@ namespace AgriConnectApi.Models;
 
         [Required]
         public int RequestID { get; set; }
+        //[ForeignKey(nameof(RequestID))]
+        //public Request? Request { get; set; }
 
         [Required]
         public int SupplierID { get; set; }
