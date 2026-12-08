@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "Mw4Xy/eyg0o=",
+  "dgSpecHash": "81VYLBL7b48=",
   "success": true,
-  "projectFilePath": "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj",
+  "projectFilePath": "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\user\\.nuget\\packages\\azure.core\\1.41.0\\azure.core.1.41.0.nupkg.sha512",
     "C:\\Users\\user\\.nuget\\packages\\azure.identity\\1.12.1\\azure.identity.1.12.1.nupkg.sha512",
