@@ -13,5 +13,7 @@ public class Product
 
     [Required]
     [MaxLength(50)]
-    public string Category {get; set;} = string.Empty;
+    public string Category {get; set;} = string.Empty; //Supplies, Tools, Fertilizers, Seeds, Pesticides, Equipment
+
+    public ICollection<SupplierInventory>? InventoryItems {get; set;}
 }

@@ -27,19 +27,27 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasOne(p => p.Supplier)
                   .WithMany(u => u.Quotations)
                 .HasForeignKey(q => q.SupplierID)
-                .OnDelete(DeleteBehavior.Restrict);
-    
-
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<Product>(entity =>
         {
-            
+            entity.Property(e => e.Category).HasDefaultValue("Supplies");
         });
 
         modelBuilder.Entity<SupplierInventory>(entity =>
         {
-            
+             entity.HasKey(si => new { si.SupplierID, si.ProductID }); // for composite primary key foreign key
+
+            entity.HasOne(si => si.Supplier)
+                  .WithMany(u => u.SupplierInventoryItems)
+                  .HasForeignKey(si => si.SupplierID)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(si => si.Product)
+                  .WithMany(p => p.InventoryItems)
+                  .HasForeignKey(si => si.ProductID)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

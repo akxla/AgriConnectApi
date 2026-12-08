@@ -33,5 +33,6 @@ namespace AgriConnectApi.Models
         public string PhoneNumber { get; set; } = string.Empty;
 
         public ICollection<Quotation>? Quotations {get; set;}
+        public ICollection<SupplierInventory>? SupplierInventoryItems {get; set;}
     }
 }
