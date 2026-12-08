@@ -89,4 +89,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Lightweight health check for service availability.
+app.MapGet("/health", () => Results.Ok(new
+{
+    Status = "Healthy",
+    Service = "AgricultureOfficerService"
+}))
+.AllowAnonymous();
+
 app.Run();
