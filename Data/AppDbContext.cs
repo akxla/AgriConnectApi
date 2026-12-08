@@ -28,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                   .WithMany(u => u.Quotations)
                 .HasForeignKey(q => q.SupplierID)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(q => q.PricePerUnit).HasPrecision(18, 2); //  to  stop the warning of decimal for database
         });
 
         modelBuilder.Entity<Product>(entity =>
@@ -48,6 +50,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                   .WithMany(p => p.InventoryItems)
                   .HasForeignKey(si => si.ProductID)
                   .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(si => si.PricePerUnit).HasPrecision(18, 2);  //  to  stop the warning of decimal for database
         });
     }
 }
