@@ -114,4 +114,12 @@ app.MapGet("/health", () => Results.Ok(new
     status = "Running"
 }));
 
+// Lightweight health check for service availability.
+app.MapGet("/health", () => Results.Ok(new
+{
+    Status = "Healthy",
+    Service = "AdminService"
+}))
+.AllowAnonymous();
+
 app.Run();
