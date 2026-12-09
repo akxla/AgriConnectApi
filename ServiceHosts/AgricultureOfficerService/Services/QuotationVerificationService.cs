@@ -7,38 +7,42 @@ namespace AgriConnectApi.Services
     public class QuotationVerificationService
         : IQuotationVerificationService
     {
+        private const int MaxRemarksLength = 500;
+
         public string? ValidateDecision(VerifyQuotationDto dto)
         {
-            // Step 1: Verify that the request exists.
+            // Ensure verification details are provided.
             if (dto == null)
             {
                 return "Verification details are required.";
             }
 
-            // Step 2: Validate the verification decision.
+            // Only supported decisions are accepted.
             if (dto.Decision != "Approved" &&
                 dto.Decision != "Rejected")
             {
                 return "Decision must be Approved or Rejected.";
             }
 
-            // Step 3: Normalize verification remarks.
-            string? remarks = dto.Remarks?.Trim();
+            // Normalize remarks before further processing.
+            dto.Remarks = string.IsNullOrWhiteSpace(dto.Remarks)
+                ? null
+                : dto.Remarks.Trim();
 
-            // Step 4: Check maximum remarks length.
-            if (remarks != null && remarks.Length > 500)
+            // Prevent excessively long remarks.
+            if (dto.Remarks != null &&
+                dto.Remarks.Length > MaxRemarksLength)
             {
-                return "Remarks cannot exceed 500 characters.";
+                return $"Remarks cannot exceed {MaxRemarksLength} characters.";
             }
 
-            // Step 5: Require a reason when rejecting.
+            // Rejected quotations must include a reason.
             if (dto.Decision == "Rejected" &&
-                string.IsNullOrWhiteSpace(remarks))
+                string.IsNullOrWhiteSpace(dto.Remarks))
             {
                 return "A rejection reason is required.";
             }
 
-            // Step 6: Validation successful.
             return null;
         }
     }
