@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using AgriConnectApi.DTOs.AdminDashboard;
 using AgriConnectApi.IServices;
-using Microsoft.AspNetCore.Http;
 
 namespace AgriConnectApi.Services
 {
@@ -11,54 +10,80 @@ namespace AgriConnectApi.Services
     {
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILogger<AdminDashboardService> _logger;
 
         public AdminDashboardService(
             IHttpClientFactory httpClientFactory,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            ILogger<AdminDashboardService> logger)
         {
             _httpClientFactory = httpClientFactory;
             _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
         }
 
         public async Task<AdminDashboardDto> GetDashboardAsync()
         {
-            var client = _httpClientFactory.CreateClient("OfficerService");
+            var httpContext = _httpContextAccessor.HttpContext;
+
+            // Verify administrator authentication.
+            if (httpContext?.User.Identity?.IsAuthenticated != true ||
+                !httpContext.User.IsInRole("Admin"))
+            {
+                throw new UnauthorizedAccessException(
+                    "Administrator authentication is required.");
+            }
+
+            // Retrieve and validate the Bearer header.
+            var authorization = httpContext.Request
+                .Headers.Authorization.ToString();
+
+            if (!AuthenticationHeaderValue.TryParse(
+                    authorization, out var bearerHeader) ||
+                !string.Equals(
+                    bearerHeader.Scheme,
+                    "Bearer",
+                    StringComparison.OrdinalIgnoreCase) ||
+                string.IsNullOrWhiteSpace(bearerHeader.Parameter))
+            {
+                throw new UnauthorizedAccessException(
+                    "A valid Bearer token is required.");
+            }
+
+            var cancellationToken = httpContext.RequestAborted;
+
+            var client = _httpClientFactory.CreateClient(
+                "OfficerService");
 
             using var request = new HttpRequestMessage(
                 HttpMethod.Get,
                 "api/internal/admin/dashboard");
 
-            var authorization = _httpContextAccessor
-                .HttpContext?
-                .Request
-                .Headers
-                .Authorization
-                .ToString();
+            request.Headers.Authorization = bearerHeader;
 
-            if (string.IsNullOrWhiteSpace(authorization) ||
-                !authorization.StartsWith(
-                    "Bearer ",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                throw new UnauthorizedAccessException(
-                    "Bearer token is required.");
-            }
+            _logger.LogInformation(
+                "Requesting dashboard statistics from OfficerService.");
 
-            request.Headers.Authorization =
-                AuthenticationHeaderValue.Parse(authorization);
+            using var response = await client.SendAsync(
+                request,
+                cancellationToken);
 
-            using var response = await client.SendAsync(request);
-
+            // Reject unsuccessful downstream responses.
             response.EnsureSuccessStatusCode();
 
             var dashboard = await response.Content
-                .ReadFromJsonAsync<AdminDashboardDto>();
+                .ReadFromJsonAsync<AdminDashboardDto>(
+                    cancellationToken: cancellationToken);
 
             if (dashboard == null)
             {
                 throw new InvalidOperationException(
-                    "Officer Service returned an empty dashboard response.");
+                    "OfficerService returned an empty dashboard response.");
             }
+
+            // Log successful retrieval.
+            _logger.LogInformation(
+                "Admin dashboard retrieved successfully.");
 
             return dashboard;
         }
