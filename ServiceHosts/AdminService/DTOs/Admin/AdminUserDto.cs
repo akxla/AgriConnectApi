@@ -1,4 +1,6 @@
 
+using System;
+
 namespace AgriConnectApi.DTOs.Admin
 {
     public class AdminUserDto
@@ -14,5 +16,9 @@ namespace AgriConnectApi.DTOs.Admin
         public string Role { get; set; } = string.Empty;
 
         public string PhoneNumber { get; set; } = string.Empty;
+
+        public bool IsActive { get; set; }
+
+        public DateTime CreatedAtUtc { get; set; }
     }
 }
