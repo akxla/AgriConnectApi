@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace AgriConnectApi.DTOs.Admin
@@ -18,8 +19,8 @@ namespace AgriConnectApi.DTOs.Admin
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Employee number is required.")]
-        [StringLength(50, ErrorMessage =
-            "Employee number cannot exceed 50 characters.")]
+        [StringLength(30, ErrorMessage =
+            "Employee number cannot exceed 30 characters.")]
         public string EmployeeNumber { get; set; } = string.Empty;
 
         [StringLength(100, ErrorMessage =
@@ -30,8 +31,8 @@ namespace AgriConnectApi.DTOs.Admin
             "District cannot exceed 100 characters.")]
         public string? District { get; set; }
 
-        [StringLength(150, ErrorMessage =
-            "Office cannot exceed 150 characters.")]
+        [StringLength(100, ErrorMessage =
+            "Office cannot exceed 100 characters.")]
         public string? Office { get; set; }
 
         [Phone(ErrorMessage =
