@@ -1,4 +1,6 @@
 
+using System;
+using System.Linq;
 using System.Net;
 using AgriConnectApi.IServices;
 using Microsoft.AspNetCore.Authorization;
@@ -23,14 +25,64 @@ namespace AgriConnectApi.Controllers
         }
 
         // GET /api/admin/officers
+        // Supports searching and filtering officers.
         [HttpGet]
-        public async Task<IActionResult> GetAllOfficers()
+        public async Task<IActionResult> GetAllOfficers(
+            [FromQuery] string? search,
+            [FromQuery] string? district,
+            [FromQuery] string? specialization,
+            [FromQuery] bool? isActive)
         {
             try
             {
                 var officers = await _service.GetAllOfficersAsync();
 
-                return Ok(officers);
+                var filtered = officers.AsEnumerable();
+
+                // Search by officer full name.
+                if (!string.IsNullOrWhiteSpace(search))
+                {
+                    string keyword = search.Trim();
+
+                    filtered = filtered.Where(o =>
+                        o.FullName != null &&
+                        o.FullName.Contains(
+                            keyword,
+                            StringComparison.OrdinalIgnoreCase));
+                }
+
+                // Filter by district.
+                if (!string.IsNullOrWhiteSpace(district))
+                {
+                    string value = district.Trim();
+
+                    filtered = filtered.Where(o =>
+                        o.District != null &&
+                        o.District.Contains(
+                            value,
+                            StringComparison.OrdinalIgnoreCase));
+                }
+
+                // Filter by specialization.
+                if (!string.IsNullOrWhiteSpace(specialization))
+                {
+                    string value = specialization.Trim();
+
+                    filtered = filtered.Where(o =>
+                        o.Specialization != null &&
+                        o.Specialization.Contains(
+                            value,
+                            StringComparison.OrdinalIgnoreCase));
+                }
+
+                // Filter by account status.
+                if (isActive.HasValue)
+                {
+                    filtered = filtered.Where(o =>
+                        o.IsActive == isActive.Value);
+                }
+
+                return Ok(filtered.ToList());
             }
             catch (UnauthorizedAccessException)
             {
