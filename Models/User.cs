@@ -32,6 +32,8 @@ namespace AgriConnectApi.Models
         [MaxLength(15)]
         public string PhoneNumber { get; set; } = string.Empty;
 
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public ICollection<Quotation>? Quotations {get; set;}
         public ICollection<SupplierInventory>? SupplierInventoryItems {get; set;}
     }
