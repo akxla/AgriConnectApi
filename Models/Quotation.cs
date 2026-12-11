@@ -25,9 +25,10 @@ namespace AgriConnectApi.Models;
         [Required]
         public int StockQuantity { get; set; }
         
-
         [Required]
         public DateTime EstimatedDate { get; set; }
+
+        public DateTime CreatedAt {get; set;} = DateTime.UtcNow;
 
         [Required]
         [MaxLength(20)]

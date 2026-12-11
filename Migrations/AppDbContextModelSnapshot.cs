@@ -55,6 +55,9 @@ namespace AgriConnectApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QuotationID"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("EstimatedDate")
                         .HasColumnType("datetime2");
 
