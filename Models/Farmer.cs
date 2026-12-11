@@ -36,12 +36,14 @@ public class Farmer
     public DateTime? UpdatedAtUtc { get; set; }
 
     public ICollection<SupplyRequest> SupplyRequests { get; set; } = new List<SupplyRequest>();
+
     public ICollection<CropListing> CropListings { get; set; } = new List<CropListing>();
+    
     public ICollection<Order> Orders { get; set; } = new List<Order>();
 }
 
 
-}
+
 
 
     
