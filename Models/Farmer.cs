@@ -26,6 +26,7 @@ public class Farmer
     
     public DateTime? UpdatedAtUtc { get; set; }
 
+
 }
 
 
