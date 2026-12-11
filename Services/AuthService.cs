@@ -11,7 +11,7 @@ using AgriConnectApi.Models;
 
 namespace AgriConnectApi.Services;
 
-public class AuthService : IAuthServices
+public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly IConfiguration _config;
