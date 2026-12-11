@@ -1,18 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj": {}
+    "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj": {}
   },
-  
   "projects": {
-    "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj": {
+    "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj",
+        "projectUniqueName": "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj",
         "projectName": "AgriConnectApi",
-        "projectPath": "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj",
+        "projectPath": "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj",
         "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
-        "outputPath": "D:\\ICBT\\AgriConnectApi\\farmerservice\\obj\\",
+        "outputPath": "D:\\ICBT\\AgriConnectApi\\FarmerService\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config"
@@ -20,7 +19,6 @@
         "originalTargetFrameworks": [
           "net10.0"
         ],
-
         "sources": {
           "https://api.nuget.org/v3/index.json": {}
         },
@@ -36,7 +34,6 @@
             "NU1605"
           ]
         },
-
         "restoreAuditProperties": {
           "enableAudit": "true",
           "auditLevel": "low",
@@ -60,6 +57,10 @@
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[9.0.9, )"
+            },
+            "Microsoft.Bcl.Cryptography": {
+              "target": "Package",
+              "version": "[11.0.0-rc.3.26522.148, )"
             },
             "Microsoft.EntityFrameworkCore.SqlServer": {
               "target": "Package",

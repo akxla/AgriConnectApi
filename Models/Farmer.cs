@@ -8,23 +8,37 @@ public class Farmer
 
     [Required]
     [StringLength(100)]
-    public string FullName { get; set ;} = "";
+    public string FullName { get; set ;} = string.Empty;
 
-    public string Email { get; set ;} = "";
+    [Required]
+    [EmailAddress]
+    [MaxLength(100)]
+    public string Email { get; set ;} = string.Empty;
 
-    public string PasswordHash { get; set; } = "";
-    
-    public string Phone { get; set; } = "";
+    [Required]
+    public string PasswordHash { get; set; } = string.Empty;
+ 
+    [Required]
+    [Phone]
+    [MaxLength(15)]
+    public string Phone { get; set; } = string.Empty;
 
-    public string Address { get; set; } = "";
+    [Required]
+    public string Address { get; set; } = string.Empty;
 
-    public string District { get; set; } = "";
+    [Required]
+    public string District { get; set; } = string.Empty;
 
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     
     public DateTime? UpdatedAtUtc { get; set; }
+
+    public ICollection<SupplyRequest> SupplyRequests { get; set; } = new List<SupplyRequest>();
+    public ICollection<CropListing> CropListings { get; set; } = new List<CropListing>();
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+}
 
 
 }
