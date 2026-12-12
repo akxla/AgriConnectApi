@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj": {}
+    "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj": {}
   },
   "projects": {
-    "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj": {
+    "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj",
+        "projectUniqueName": "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj",
         "projectName": "AgriConnectApi",
-        "projectPath": "D:\\ICBT\\AgriConnectApi\\FarmerService\\AgriConnectApi.csproj",
+        "projectPath": "D:\\ICBT\\AgriConnectApi\\farmerservice\\AgriConnectApi.csproj",
         "packagesPath": "C:\\Users\\user\\.nuget\\packages\\",
-        "outputPath": "D:\\ICBT\\AgriConnectApi\\FarmerService\\obj\\",
+        "outputPath": "D:\\ICBT\\AgriConnectApi\\farmerservice\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\user\\AppData\\Roaming\\NuGet\\NuGet.Config"
