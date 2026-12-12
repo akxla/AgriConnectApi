@@ -1,4 +1,3 @@
-
 using FarmerService.Models;
 using Microsoft.EntityFrameworkCore;
 
