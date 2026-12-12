@@ -19,4 +19,5 @@ public class CreateSupplyRequestDto
     
     [Required] 
     public DateOnly PreferredDate { get; set; }
+
 }
