@@ -51,7 +51,7 @@ public class AuthController : ControllerBase
 
         if (result == null)
             return NotFound(new { message = "User not found." });
-        return Ok();
+        return Ok(result);
     }
 
 }

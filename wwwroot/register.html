@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register</title>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <h1>Register</h1>
+
+  <form id="registerForm">
+    <label>First Name: <input type="text" id="firstName" required /></label><br />
+    <label>Last Name: <input type="text" id="lastName" required /></label><br />
+    <label>Email: <input type="email" id="email" required /></label><br />
+    <label>Password: <input type="password" id="password" required /></label><br />
+    <label>Phone Number: <input type="text" id="phoneNumber" required /></label><br />
+    <label>Role:
+      <select id="role">
+        <option value="Farmer">Farmer</option>
+        <option value="Supplier">Supplier</option>
+        <option value="Agricultural_Officer">Agricultural_Officer</option>
+        <option value="Admin">Admin</option>
+      </select>
+    </label><br />
+    <button type="submit">Register</button>
+  </form>
+
+  <pre id="status"></pre>
+
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const form = document.getElementById("registerForm");
+    const statusEl = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const result = await registerUser({
+          firstName: document.getElementById("firstName").value.trim(),
+          lastName: document.getElementById("lastName").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          password: document.getElementById("password").value,
+          phoneNumber: document.getElementById("phoneNumber").value.trim(),
+          role: document.getElementById("role").value
+        });
+        statusEl.textContent = "Registered:\n" + JSON.stringify(result, null, 2);
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>

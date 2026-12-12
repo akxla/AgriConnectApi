@@ -43,6 +43,7 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 //Dependency Injection
+//code
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 
@@ -66,6 +67,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("AllowAll");
+
+//For frontend
+app.UseDefaultFiles(); // Automatically serves wwwroot/index.html at "/"
+app.UseStaticFiles();  // Serves files inside wwwroot/
 
 app.UseAuthentication();
 
