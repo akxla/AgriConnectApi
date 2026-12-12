@@ -16,7 +16,10 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException(
+            "Database connection string not found.")));
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"]!;
@@ -45,6 +48,38 @@ builder.Services.AddAuthorization();
 //Dependency Injection
 //code
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddScoped<
+    IOfficerDashboardService,
+    OfficerDashboardService>();
+
+builder.Services.AddScoped<
+    IQuotationVerificationService,
+    QuotationVerificationService>();
+
+    builder.Services.AddScoped<
+    ISupplyRequestReviewService,
+    SupplyRequestReviewService>();
+
+    builder.Services.AddScoped<
+    IAdminOfficerDirectoryService,
+    AdminOfficerDirectoryService>();
+
+    builder.Services.AddScoped<
+    IAdminOfficerManagementService,
+    AdminOfficerManagementService>();
+    
+ builder.Services.AddScoped<
+    IAdminDashboardService,
+    AdminDashboardService>();
+
+    builder.Services.AddScoped<
+    IOfficerProfileService,
+    OfficerProfileService>();
+
+    builder.Services.AddScoped<
+    IRecommendationService,
+    RecommendationService>();
 
 
 //CORS  for  cross-origin requests

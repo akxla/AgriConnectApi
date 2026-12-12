@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agriculture Officers - AgriConnect</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-page="officers">
+
+    <div class="admin-layout">
+
+        <aside class="sidebar">
+            <h2>AgriConnect</h2>
+            <p>Administration Panel</p>
+
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a class="active" href="officers.html">
+                    Agriculture Officers
+                </a>
+                <a href="users.html">User Management</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="page-heading">
+                <h1>Agriculture Officer Management</h1>
+                <p>View and manage registered Officer profiles.</p>
+            </header>
+
+            <section class="panel">
+
+                <div class="toolbar">
+                    <input
+                        type="search"
+                        id="officer-search"
+                        placeholder="Search officers by name or district"
+                        aria-label="Search officers"
+                    >
+                    <button id="refresh-officers" type="button">
+                        Refresh
+                    </button>
+                </div>
+
+                <p id="page-status" class="status" role="status">
+                    Loading Officers...
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Employee No.</th>
+                                <th>District</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="officer-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="../js/admin-api.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

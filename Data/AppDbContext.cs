@@ -9,7 +9,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Quotation> Quotations { get; set; }
     public DbSet<Product> Products { get; set; }
     public DbSet<SupplierInventory> SupplierInventories { get; set; }
+        public DbSet<AgricultureOfficer> AgricultureOfficers
+            => Set<AgricultureOfficer>();
 
+        public DbSet<Recommendation> Recommendations
+    => Set<Recommendation>();
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
