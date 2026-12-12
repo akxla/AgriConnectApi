@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AgriConnectApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+44ba9cbc4f70b57d6cf674ce76ff171b178c05d2")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2c0c1557f82e6e0259aa549b8476293af23f3db9")]
 [assembly: System.Reflection.AssemblyProductAttribute("AgriConnectApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AgriConnectApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
