@@ -23,7 +23,7 @@ namespace AgriConnectApi.Models;
         public decimal PricePerUnit { get; set; }
 
         [Required]
-        public int StockQuantity { get; set; }
+        public decimal StockQuantity { get; set; }
         
         [Required]
         public DateTime EstimatedDate { get; set; }
@@ -33,5 +33,5 @@ namespace AgriConnectApi.Models;
         [Required]
         [MaxLength(20)]
         public string VerificationStatus { get; set; } = string.Empty;
-        // Pending, Approved, Rejected
+        // By Agri-Officer: Pending, Approved, Rejected | By Farmer: Not-Ordered, Ordered
     }
