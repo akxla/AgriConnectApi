@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-namespace FarmerService.DTOs.Farmer;
+namespace AgriConnectApi.DTOs.Farmer;
 public class UpdateFarmerDto
 {
     [Required, StringLength(120, MinimumLength = 2)] public string FullName { get; set; } = "";
