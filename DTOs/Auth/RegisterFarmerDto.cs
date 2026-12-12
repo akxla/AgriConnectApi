@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-namespace FarmerService.DTOs.Auth;
+namespace AgriConnectApi.DTOs.Auth;
 
 public class RegisterFarmerDto
 {
