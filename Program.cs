@@ -48,6 +48,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<ISupplierRegionScopeService, SupplierRegionScopeService>();
+builder.Services.AddScoped<ICropMarketplaceService, CropMarketplaceService>();
 
 
 //CORS  for  cross-origin requests
