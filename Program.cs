@@ -51,6 +51,7 @@ builder.Services.AddScoped<ISupplierRegionScopeService, SupplierRegionScopeServi
 builder.Services.AddScoped<ICropMarketplaceService, CropMarketplaceService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IQuotationService, QuotationService>();
+builder.Services.AddScoped<ISupplierDashboardService, SupplierDashboardService>();
 
 
 //CORS  for  cross-origin requests
