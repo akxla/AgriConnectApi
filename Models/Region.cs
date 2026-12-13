@@ -12,7 +12,7 @@ namespace AgriConnectApi.Models;
 
         [Required]
         [MaxLength(100)]
-        public string RegionName { get; set; } = string.Empty;
+        public string RegionName { get; set; } = string.Empty;//lowercase in the db 
 
         public ICollection<SupplierRegionScope>? SupplierScopes { get; set; }
 
