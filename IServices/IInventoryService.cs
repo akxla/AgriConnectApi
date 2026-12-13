@@ -20,4 +20,11 @@ public interface IInventoryService
     // cannot remove from inventory if there are committed quantities in quotations
     Task<bool> RemoveFromInventoryAsync(int productId, int supplierId);
 
+    // only when commits and says if it could or not. if it could mean it did commit
+    Task<bool> CommitStockAsync(int productId, decimal committingQuantity,  int supplierId);
+
+    //only if verificationstatus pending or rejected. or OrderSelectionStatus = No.
+    // only can happen with a status change or delete or update inside a method
+    Task<bool> FreeStockAsync(int productId, int quotaionId, int supplierId);
+
 }

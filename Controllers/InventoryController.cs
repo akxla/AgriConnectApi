@@ -120,6 +120,32 @@ public class InventoryController : ControllerBase
         return NoContent();
     }
 
+
+    [HttpPost("items/{productId}/commit")]
+    public async Task<IActionResult> CommitStock(int productId,[FromBody] decimal committingQuantity)
+    {
+        var supplierId = GetCurrentUserId();
+        var result = await _inventoryService.CommitStockAsync(productId, committingQuantity, supplierId);
+
+        if (!result)
+            return BadRequest(new { message = "Insufficient free stock or invalid quantity." });
+
+        return Ok(new { message = "Stock committed." });
+    }
+
+    [HttpPost("items/{productId}/free/{quotationId}")]
+    [Authorize(Roles = "Supplier")]
+    public async Task<IActionResult> FreeStock(int productId, int quotationId)
+    {
+        var supplierId = GetCurrentUserId();
+        var result = await _inventoryService.FreeStockAsync(productId, quotationId, supplierId);
+
+        if (!result)
+            return BadRequest(new { message = "Failed to free stock." });
+
+        return Ok(new { message = "Stock freed." });
+    }
+
     private int GetCurrentUserId()
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);

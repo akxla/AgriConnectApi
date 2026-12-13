@@ -170,6 +170,59 @@ public class InventoryService : IInventoryService
         return true;
     }
 
+    // Only commits when enough free stock exists; returns true if committed, false otherwise
+    public async Task<bool> CommitStockAsync(int productId,decimal committingQuantity,int supplierId)
+    {
+        if (committingQuantity <= 0)
+            return false;
+
+        var item = await _context.SupplierInventories
+            .FirstOrDefaultAsync(i => i.SupplierID == supplierId && i.ProductID == productId);
+
+        if (item == null || item.Free_Stock_Quantity < committingQuantity)
+            return false;
+
+        item.Free_Stock_Quantity -= committingQuantity;
+        item.Committed_Quantity += committingQuantity;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    // Only if VerificationStatus is "Pending" or "Rejected", or OrderSelectionStatus is "No"
+    public async Task<bool> FreeStockAsync(int productId, int quotationId, int supplierId)
+    {
+        var quotation = await _context.Quotations
+            .FirstOrDefaultAsync(q =>
+                q.QuotationID == quotationId &&
+                q.SupplierID == supplierId &&
+                q.ProductID == productId);
+
+        if (quotation == null)
+            return false;
+
+        bool canFree =quotation.VerificationStatus == "Pending" ||quotation.VerificationStatus == "Rejected" ||quotation.OrderSelectionStatus == "No";
+
+        if (!canFree)
+            return false;
+
+        var item = await _context.SupplierInventories
+            .FirstOrDefaultAsync(i => i.SupplierID == supplierId && i.ProductID == productId);
+
+        if (item == null)
+            return false;
+
+        var qtyToFree = quotation.StockQuantity;
+        if (qtyToFree <= 0)
+            return true;
+
+        item.Committed_Quantity -= qtyToFree;
+        item.Free_Stock_Quantity += qtyToFree;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
 
 
 
