@@ -11,7 +11,7 @@ namespace AgriConnectApi.Models;
         [Required]
         public int RequestID { get; set; }
         //[ForeignKey(nameof(RequestID))]
-        //public Request? Request { get; set; }
+        //public SupplyRequest? Request { get; set; }
 
         [Required]
         public int SupplierID { get; set; }
@@ -39,5 +39,5 @@ namespace AgriConnectApi.Models;
         [Required]
         [MaxLength(20)]
         public string VerificationStatus { get; set; } = string.Empty;
-        // By Agri-Officer: Pending, Approved, Rejected | By Farmer: Not-Ordered, Ordered
+        // By Agri-Officer: Pending, Approved, Rejected
     }
