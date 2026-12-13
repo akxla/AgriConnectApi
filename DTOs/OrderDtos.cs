@@ -12,7 +12,7 @@ public class OrderResponseDto
     //Order Related Details from quotation
     public int ProductId { get; set; }
     public string ProductName { get; set; } = string.Empty;
-    public int OrderedQuantity { get; set; }
+    public decimal OrderedQuantity { get; set; }
     public decimal PricePerUnit { get; set; }
     public DateTime EstimatedDate { get; set; }
 
