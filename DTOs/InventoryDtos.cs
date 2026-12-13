@@ -15,20 +15,20 @@ public class ProductResponseDto
     public string ProductName {get; set;} = string.Empty;
     public string Unit {get; set;} = string.Empty; //kg, L, Bag, Box, etc.
     public string Description {get; set;} = string.Empty;
-    public string Category {get; set;} = ""; //Supplies, Tools, Fertilizers, Seeds, Pesticides, Equipment, etc.
+    public string Category {get; set;} = string.Empty;
 }
 
 //for Inventory Items
 public class AddItemToInventoryDto
 {
     public decimal Price {get; set;}
-    public int AddingQuantity {get; set;}
+    public decimal AddingQuantity {get; set;}
 }
 
 public class UpdateInventoryItemDto
 {
     public decimal Price {get; set;}
-    public int FreeStockQuantity {get; set;}
+    public decimal FreeStockQuantity {get; set;}
 }
 public class InventoryResponseDto
 {
@@ -36,8 +36,8 @@ public class InventoryResponseDto
     public string ProductName {get; set;} = string.Empty;
     public string Category {get; set;} = string.Empty;
     public decimal UnitPrice {get; set;}
-    public int FreeStockQuantity {get; set;}
-    public int CommittedQuantity {get; set;}
+    public decimal FreeStockQuantity {get; set;}
+    public decimal CommittedQuantity {get; set;}
     //Quotation list for commited.
 }
 

@@ -45,6 +45,7 @@ builder.Services.AddAuthorization();
 //Dependency Injection
 //code
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IInventoryService, InventoryService>();
 
 
 //CORS  for  cross-origin requests
