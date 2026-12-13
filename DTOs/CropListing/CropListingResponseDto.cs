@@ -28,4 +28,5 @@ public class CropListingResponseDto
 
     // Date and time when the crop listing was created
     public DateTime CreatedAtUtc { get; set; }
+    
 }
