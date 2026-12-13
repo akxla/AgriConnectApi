@@ -9,6 +9,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Quotation> Quotations { get; set; }
     public DbSet<Product> Products { get; set; }
     public DbSet<SupplierInventory> SupplierInventories { get; set; }
+    public DbSet<Region> Regions { get; set; }
+    public DbSet<SupplierRegionScope> SupplierRegionScopes { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,5 +58,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(si => si.Free_Stock_Quantity).HasPrecision(13, 3); 
             entity.Property(si => si.Committed_Quantity).HasPrecision(13, 3); 
         });
+
+        modelBuilder.Entity<Region>(entity =>
+        {
+            entity.HasIndex(e => e.RegionName).IsUnique();
+        });
+
+        modelBuilder.Entity<SupplierRegionScope>(entity =>
+        {
+            entity.HasKey(rs => new { rs.SupplierID, rs.RegionID }); // for composite primary key foreign key
+
+            entity.HasOne(rs => rs.Supplier)
+                  .WithMany(u => u.SupplierRegionScopes)
+                  .HasForeignKey(rs => rs.SupplierID)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(rs => rs.Region)
+                .WithMany(r => r.SupplierScopes)
+                .HasForeignKey(rs => rs.RegionID)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
     }
 }

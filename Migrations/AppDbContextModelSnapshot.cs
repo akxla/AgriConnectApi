@@ -75,6 +75,9 @@ namespace AgriConnectApi.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
                     b.Property<int>("RequestID")
                         .HasColumnType("int");
 
@@ -92,9 +95,32 @@ namespace AgriConnectApi.Migrations
 
                     b.HasKey("QuotationID");
 
+                    b.HasIndex("ProductID");
+
                     b.HasIndex("SupplierID");
 
                     b.ToTable("Quotations");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Region", b =>
+                {
+                    b.Property<int>("RegionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RegionID"));
+
+                    b.Property<string>("RegionName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("RegionID");
+
+                    b.HasIndex("RegionName")
+                        .IsUnique();
+
+                    b.ToTable("Regions");
                 });
 
             modelBuilder.Entity("AgriConnectApi.Models.SupplierInventory", b =>
@@ -122,6 +148,21 @@ namespace AgriConnectApi.Migrations
                     b.HasIndex("ProductID");
 
                     b.ToTable("SupplierInventories");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.SupplierRegionScope", b =>
+                {
+                    b.Property<int>("SupplierID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RegionID")
+                        .HasColumnType("int");
+
+                    b.HasKey("SupplierID", "RegionID");
+
+                    b.HasIndex("RegionID");
+
+                    b.ToTable("SupplierRegionScopes");
                 });
 
             modelBuilder.Entity("AgriConnectApi.Models.User", b =>
@@ -176,11 +217,19 @@ namespace AgriConnectApi.Migrations
 
             modelBuilder.Entity("AgriConnectApi.Models.Quotation", b =>
                 {
+                    b.HasOne("AgriConnectApi.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("AgriConnectApi.Models.User", "Supplier")
                         .WithMany("Quotations")
                         .HasForeignKey("SupplierID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Product");
 
                     b.Navigation("Supplier");
                 });
@@ -204,9 +253,33 @@ namespace AgriConnectApi.Migrations
                     b.Navigation("Supplier");
                 });
 
+            modelBuilder.Entity("AgriConnectApi.Models.SupplierRegionScope", b =>
+                {
+                    b.HasOne("AgriConnectApi.Models.Region", "Region")
+                        .WithMany("SupplierScopes")
+                        .HasForeignKey("RegionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgriConnectApi.Models.User", "Supplier")
+                        .WithMany("SupplierRegionScopes")
+                        .HasForeignKey("SupplierID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Region");
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("AgriConnectApi.Models.Product", b =>
                 {
                     b.Navigation("InventoryItems");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Region", b =>
+                {
+                    b.Navigation("SupplierScopes");
                 });
 
             modelBuilder.Entity("AgriConnectApi.Models.User", b =>
@@ -214,6 +287,8 @@ namespace AgriConnectApi.Migrations
                     b.Navigation("Quotations");
 
                     b.Navigation("SupplierInventoryItems");
+
+                    b.Navigation("SupplierRegionScopes");
                 });
 #pragma warning restore 612, 618
         }
