@@ -37,10 +37,20 @@ namespace AgriConnectApi.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Supplies");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("ProductName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("ProductID");
 
@@ -68,8 +78,9 @@ namespace AgriConnectApi.Migrations
                     b.Property<int>("RequestID")
                         .HasColumnType("int");
 
-                    b.Property<int>("StockQuantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("StockQuantity")
+                        .HasPrecision(13, 3)
+                        .HasColumnType("decimal(13,3)");
 
                     b.Property<int>("SupplierID")
                         .HasColumnType("int");
@@ -94,11 +105,13 @@ namespace AgriConnectApi.Migrations
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<int>("Committed_Quantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Committed_Quantity")
+                        .HasPrecision(13, 3)
+                        .HasColumnType("decimal(13,3)");
 
-                    b.Property<int>("Free_Stock_Quantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Free_Stock_Quantity")
+                        .HasPrecision(13, 3)
+                        .HasColumnType("decimal(13,3)");
 
                     b.Property<decimal>("PricePerUnit")
                         .HasPrecision(18, 2)

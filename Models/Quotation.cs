@@ -18,6 +18,12 @@ namespace AgriConnectApi.Models;
 
         [ForeignKey(nameof(SupplierID))]
         public User? Supplier { get; set; }
+        
+        [Required]
+        public int ProductID { get; set; }
+
+        [ForeignKey(nameof(ProductID))]
+        public Product? Product { get; set; }
 
         [Required]
         public decimal PricePerUnit { get; set; }
