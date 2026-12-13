@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using FarmerService.Models;
+using AgriConnectApi.Models;
 
-namespace FarmerService.Data;
+namespace AgriConnectApi.Data;
 
 public class FarmerDbContext(DbContextOptions<FarmerDbContext> options) : DbContext(options)
 {
