@@ -67,6 +67,7 @@ public class SupplierRegionScopesController : ControllerBase
         return Ok(scopes);
     }
 
+
     [HttpGet("scope/search")]
     public async Task<ActionResult<List<RegionResponseDto>>> SearchMyRegionScopes([FromQuery] string searchphrase)
     {
@@ -87,6 +88,17 @@ public class SupplierRegionScopesController : ControllerBase
         return NoContent();
     }
 
+
+    [HttpGet("scope/ismatching")]
+    public async Task<ActionResult<bool>> IsInScope([FromQuery]string address)
+    {
+        var supplierId = GetCurrentUserId();
+        var isInScope = await _SupplierscopeService.IsInScopeAsync(address,supplierId);
+
+        return Ok(isInScope);
+    }
+    
+    
     private int GetCurrentUserId()
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);

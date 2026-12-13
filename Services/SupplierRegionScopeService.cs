@@ -129,7 +129,24 @@ public class SupplierRegionScopeService : ISupplierRegionScopeService
         return true;
     }
 
-    // --- Private DTO Mapper ---
+// added to make it easy for quotation.
+    public async Task<bool> IsInScopeAsync(string address, int supplierId)
+    {
+    if (string.IsNullOrWhiteSpace(address))
+        return false;
+
+    var myScopes = await GetAllMyRegionScopesAsync(supplierId);
+    if (myScopes.Count == 0)
+        return false;
+
+    var lowerAddress = address.Trim().ToLower();
+
+    return myScopes.Any(r =>
+        !string.IsNullOrWhiteSpace(r.RegionName) &&
+        lowerAddress.Contains(r.RegionName.Trim().ToLower()));
+    }
+
+    // Dto to map
 
     private static RegionResponseDto MapToRegionResponseDto(Region region) => new()
     {

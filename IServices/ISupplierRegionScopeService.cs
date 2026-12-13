@@ -21,4 +21,8 @@ public interface ISupplierRegionScopeService
 
     Task<bool> RemoveFromMyScopeAsync(int supplierId, int regionId);
 
+    // to check if an address have the supplier's scoped location 
+
+    Task<bool> IsInScopeAsync(string address, int supplierId);
+
 }
