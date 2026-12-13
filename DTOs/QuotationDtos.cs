@@ -33,5 +33,7 @@ public class QuotationResponseDto
     public DateTime EstimatedDate { get; set; }
     public DateTime CreatedAt {get; set;}
     public string VerificationStatus { get; set; } = string.Empty;
+    public string OrderSelectionStatus  { get; set; } = string.Empty;
+
 }
 

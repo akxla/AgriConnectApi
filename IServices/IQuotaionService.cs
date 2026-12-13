@@ -18,7 +18,7 @@ public interface IQuotationService
     Task<QuotationResponseDto?> ViewQuotationDetailsByIdAsync(int quotationId, int supplierId);
 
 
-    //only before reviewing
+    //only before reviewing only if verification pending
     Task<bool> DeleteQuotationAsync(int quotationId, int supplierId);
     Task<QuotationResponseDto?> UpdateQuotationAsync(int quotationId, MakeAQuoteToARequestDto quotationRequest, int supplierId);
     
