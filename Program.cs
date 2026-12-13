@@ -7,6 +7,7 @@ using Scalar.AspNetCore;
 using AgriConnectApi.Data;
 using AgriConnectApi.IServices;
 using AgriConnectApi.Services;
+using AgriConnectApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,7 @@ builder.Services.AddAuthorization();
 //code
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<ISupplierRegionScopeService, SupplierRegionScopeService>();
 
 
 //CORS  for  cross-origin requests
