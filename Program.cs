@@ -1,15 +1,18 @@
-
 using System.Text;
 using AgriConnectApi.Data;
+using AgriConnectApi.IServices;
+using AgriConnectApi.Models;
+using AgriConnectApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-
+// Database configuration
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection");
 
@@ -22,9 +25,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<FarmerDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-
-
-
+// JWT Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("JWT Key is missing.");
 
@@ -62,49 +63,58 @@ builder.Services
         };
     });
 
-
-
-
 builder.Services.AddAuthorization();
 
-
+// Dependency Injection (Services)
+builder.Services.AddScoped<IPasswordHasher<Farmer>, PasswordHasher<Farmer>>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IFarmerService, FarmerProfileService>();
+builder.Services.AddScoped<ISupplyRequestService, SupplyRequestService>();
+builder.Services.AddScoped<ICropListingService, CropListingService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
 
 builder.Services.AddControllers();
-
-
-
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-
-
-
 
 var app = builder.Build();
 
+// Map service exceptions to proper HTTP status codes
+app.UseExceptionHandler(exceptionApp =>
+{
+    exceptionApp.Run(async context =>
+    {
+        var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        var (status, title) = error switch
+        {
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
+            ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request"),
+            InvalidOperationException => (StatusCodes.Status409Conflict, "Conflict"),
+            _ => (StatusCodes.Status500InternalServerError, "Server Error")
+        };
 
-
+        await Results.Problem(
+            title: title,
+            detail: error?.Message,
+            statusCode: status
+        ).ExecuteAsync(context);
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
-    // Scalar API documentation UI
     app.MapScalarApiReference();
 }
-
-
 
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
-
 app.UseAuthorization();
 
-
-
-
 app.MapControllers();
-
-
 
 app.MapGet("/", () =>
 {
