@@ -25,7 +25,7 @@ public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHas
         {
             FullName = dto.FullName.Trim(),
             Email = email,
-            Phone = dto.Phone.Trim(),
+            PhoneNumber = dto.PhoneNumber.Trim(),
             Address = dto.Address.Trim(),
             District = dto.District.Trim()
         };
@@ -41,7 +41,7 @@ public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHas
             FullName = farmer.FullName,
             Email = farmer.Email,
             Role = "Farmer",
-            PhoneNumber = farmer.Phone,
+            PhoneNumber = farmer.PhoneNumber,
             Address = farmer.Address,
             District = farmer.District,
             CreatedAt = farmer.CreatedAtUtc

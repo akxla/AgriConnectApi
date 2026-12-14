@@ -21,7 +21,7 @@ public class RegisterFarmerDto
 
     [Required]
     [StringLength(30)]
-    public string Phone { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = string.Empty;
 
     [Required]
     [StringLength(300)]

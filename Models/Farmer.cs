@@ -27,7 +27,7 @@ public class Farmer
     [Required]
     [Phone]
     [StringLength(15)]
-    public string Phone { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = string.Empty;
 
     // Residential address of the farmer.
     [Required]
