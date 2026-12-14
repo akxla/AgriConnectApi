@@ -11,12 +11,23 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace AgriConnectApi.Services;
 
-public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHasher<Farmer> hasher) : IAuthService
+public class AuthService : IAuthService
 {
+    private readonly FarmerDbContext _db;
+    private readonly IConfiguration _config;
+    private readonly IPasswordHasher<Farmer> _hasher;
+
+    public AuthService(FarmerDbContext db, IConfiguration config, IPasswordHasher<Farmer> hasher)
+    {
+        _db = db;
+        _config = config;
+        _hasher = hasher;
+    }
+
     public async Task<RegisteredResponseDto> FarmerRegister(RegisterFarmerDto dto, CancellationToken ct)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
-        if (await db.Farmers.AnyAsync(x => x.Email == email, ct))
+        if (await _db.Farmers.AnyAsync(x => x.Email == email, ct))
         {
             throw new InvalidOperationException("Email is already registered.");
         }
@@ -30,10 +41,10 @@ public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHas
             District = dto.District.Trim()
         };
 
-        farmer.PasswordHash = hasher.HashPassword(farmer, dto.Password);
+        farmer.PasswordHash = _hasher.HashPassword(farmer, dto.Password);
 
-        db.Farmers.Add(farmer);
-        await db.SaveChangesAsync(ct);
+        _db.Farmers.Add(farmer);
+        await _db.SaveChangesAsync(ct);
 
         return new RegisteredResponseDto
         {
@@ -51,14 +62,14 @@ public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHas
     public async Task<LoginResponseDto> LoginAsync(LoginDto dto, CancellationToken ct)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
-        var farmer = await db.Farmers.SingleOrDefaultAsync(x => x.Email == email && x.IsActive, ct);
+        var farmer = await _db.Farmers.SingleOrDefaultAsync(x => x.Email == email && x.IsActive, ct);
 
-        if (farmer is null || hasher.VerifyHashedPassword(farmer, farmer.PasswordHash, dto.Password) == PasswordVerificationResult.Failed)
+        if (farmer is null || _hasher.VerifyHashedPassword(farmer, farmer.PasswordHash, dto.Password) == PasswordVerificationResult.Failed)
         {
             throw new UnauthorizedAccessException("Invalid email or password.");
         }
 
-        var section = config.GetSection("Jwt");
+        var section = _config.GetSection("Jwt");
         var expiresMinutes = int.TryParse(section["ExpiryMinutes"], out var m) ? m : 60;
         var expiresAt = DateTime.UtcNow.AddMinutes(expiresMinutes);
         var jwtKey = section["Key"] ?? section["SigningKey"]

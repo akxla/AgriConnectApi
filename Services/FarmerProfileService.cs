@@ -6,11 +6,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AgriConnectApi.Services;
 
-public class FarmerProfileService(FarmerDbContext db) : IFarmerService
+public class FarmerProfileService : IFarmerService
 {
+    private readonly FarmerDbContext _db;
+
+    public FarmerProfileService(FarmerDbContext db)
+    {
+        _db = db;
+    }
+
     public async Task<FarmerResponseDto?> GetAsync(int id, CancellationToken ct)
     {
-        var farmer = await db.Farmers
+        var farmer = await _db.Farmers
             .AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
 
@@ -19,7 +26,7 @@ public class FarmerProfileService(FarmerDbContext db) : IFarmerService
 
     public async Task<FarmerResponseDto?> UpdateAsync(int id, UpdateFarmerDto dto, CancellationToken ct)
     {
-        var farmer = await db.Farmers
+        var farmer = await _db.Farmers
             .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
 
         if (farmer is null)
@@ -33,18 +40,22 @@ public class FarmerProfileService(FarmerDbContext db) : IFarmerService
         farmer.District = dto.District.Trim();
         farmer.UpdatedAtUtc = DateTime.UtcNow;
 
-        await db.SaveChangesAsync(ct);
+        await _db.SaveChangesAsync(ct);
+
         return Map(farmer);
     }
 
-    private static FarmerResponseDto Map(Farmer f) => new()
+    private static FarmerResponseDto Map(Farmer f)
     {
-        Id = f.Id,
-        FullName = f.FullName,
-        Email = f.Email,
-        PhoneNumber = f.PhoneNumber,
-        Address = f.Address,
-        District = f.District,
-        CreatedAtUtc = f.CreatedAtUtc
-    };
+        return new FarmerResponseDto
+        {
+            Id = f.Id,
+            FullName = f.FullName,
+            Email = f.Email,
+            PhoneNumber = f.PhoneNumber,
+            Address = f.Address,
+            District = f.District,
+            CreatedAtUtc = f.CreatedAtUtc
+        };
+    }
 }
