@@ -2,14 +2,14 @@ using AgriConnectApi.DTOs;
 
 namespace AgriConnectApi.IServices;
 
-public interface IOrderService
+public interface ISupplierOrderService
 {
-Task<List<OrderResponseDto>> ViewMyOrdersAsync(int supplierId);
+Task<List<SupplierOrderResponseDto>> ViewMyOrdersAsync(int supplierId);
 
-Task<OrderResponseDto?> GetOrderDetailsByIdAsync(int orderId, int supplierId);
+Task<SupplierOrderResponseDto?> GetOrderDetailsByIdAsync(int orderId, int supplierId);
 
-Task<List<OrderResponseDto>> GetOrdersByStatusAsync(int supplierId, string status);
+Task<List<SupplierOrderResponseDto>> GetOrdersByStatusAsync(int supplierId, string status);
 
-Task<OrderResponseDto?> UpdateDeliveryStatusAsync(int orderId, string status, int supplierId);
+Task<SupplierOrderResponseDto?> UpdateDeliveryStatusAsync(int orderId, string status, int supplierId);
 
 }

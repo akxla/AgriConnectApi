@@ -10,28 +10,28 @@ namespace AgriConnectApi.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Roles = "Supplier")]
-public class OrdersController : ControllerBase
+public class SupplierOrdersController : ControllerBase
 {
-    private readonly IOrderService _orderService;
+    private readonly ISupplierOrderService _SupplierOrderService;
 
-    public OrdersController(IOrderService orderService)
+    public SupplierOrdersController(ISupplierOrderService SupplierOrderService)
     {
-        _orderService = orderService;
+        _SupplierOrderService = SupplierOrderService;
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<OrderResponseDto>>> ViewMyOrders()
+    public async Task<ActionResult<List<SupplierOrderResponseDto>>> ViewMyOrders()
     {
         var supplierId = GetCurrentUserId();
-        var orders = await _orderService.ViewMyOrdersAsync(supplierId);
+        var orders = await _SupplierOrderService.ViewMyOrdersAsync(supplierId);
         return Ok(orders);
     }
 
     [HttpGet("{orderId}")]
-    public async Task<ActionResult<OrderResponseDto>> GetOrderDetailsById(int orderId)
+    public async Task<ActionResult<SupplierOrderResponseDto>> GetOrderDetailsById(int orderId)
     {
         var supplierId = GetCurrentUserId();
-        var order = await _orderService.GetOrderDetailsByIdAsync(orderId, supplierId);
+        var order = await _SupplierOrderService.GetOrderDetailsByIdAsync(orderId, supplierId);
 
         if (order == null)
             return NotFound(new { message = "Order not found or not belongs to you." });
@@ -40,18 +40,18 @@ public class OrdersController : ControllerBase
     }
 
     [HttpGet("status/{status}")]
-    public async Task<ActionResult<List<OrderResponseDto>>> GetOrdersByStatus(string status)
+    public async Task<ActionResult<List<SupplierOrderResponseDto>>> GetOrdersByStatus(string status)
     {
         var supplierId = GetCurrentUserId();
-        var orders = await _orderService.GetOrdersByStatusAsync(supplierId, status);
+        var orders = await _SupplierOrderService.GetOrdersByStatusAsync(supplierId, status);
         return Ok(orders);
     }
 
     [HttpPut("{orderId}/status")]
-    public async Task<ActionResult<OrderResponseDto>> UpdateDeliveryStatus(int orderId, [FromBody] string status)
+    public async Task<ActionResult<SupplierOrderResponseDto>> UpdateDeliveryStatus(int orderId, [FromBody] string status)
     {
         var supplierId = GetCurrentUserId();
-        var order = await _orderService.UpdateDeliveryStatusAsync(orderId, status, supplierId);
+        var order = await _SupplierOrderService.UpdateDeliveryStatusAsync(orderId, status, supplierId);
 
         if (order == null)
             return BadRequest(new { message = "Order not found, no permission, or invalid status." });
