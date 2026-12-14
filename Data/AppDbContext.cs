@@ -31,7 +31,7 @@ public class FarmerDbContext(DbContextOptions<FarmerDbContext> options) : DbCont
             entity.Property(x => x.PasswordHash)
                 .IsRequired();
 
-            entity.Property(x => x.Phone)
+            entity.Property(x => x.PhoneNumber)
                 .HasMaxLength(30)
                 .IsRequired();
 
