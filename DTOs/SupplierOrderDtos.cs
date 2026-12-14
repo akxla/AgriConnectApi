@@ -2,7 +2,7 @@ namespace AgriConnectApi.DTOs;
 
 // Only if Farmer Status = Confirmed
 // Assumes: delivery will be delivered exactly to the location metioned in the supply request. 
-public class OrderResponseDto
+public class SupplierOrderResponseDto
 {
     public int OrderId { get; set; }
     public int FarmerId { get; set; }
