@@ -13,7 +13,7 @@ namespace AgriConnectApi.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20261208185101_init")]
-    partial class init
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
