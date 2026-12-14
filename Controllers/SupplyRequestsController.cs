@@ -1,9 +1,6 @@
-
 using System.Security.Claims;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
 using AgriConnectApi.DTOs.SupplyRequest;
 using AgriConnectApi.IServices;
 
@@ -24,31 +21,53 @@ public class SupplyRequestsController : ControllerBase
         _supplyRequestService = supplyRequestService;
     }
 
-
     [HttpPost]
     public async Task<ActionResult<SupplyRequestResponseDto>> Create(
         [FromBody] CreateSupplyRequestDto createDto,
         CancellationToken ct)
     {
-        // Get the authenticated farmer's ID from the user claims.
-        var farmerId = GetFarmerId();
+        try
+        {
+            // Get the authenticated farmer's ID and create a new supply request.
+            var created = await _supplyRequestService.CreateAsync(
+                GetFarmerId(), createDto, ct);
 
-        // Create a new supply request using the provided details.
-        var created = await _supplyRequestService.CreateAsync(farmerId, createDto, ct);
-
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+            // Return HTTP 201 Created with the newly created supply request.
+            return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Return HTTP 401 if the farmer is not authorized.
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            // Return HTTP 400 if the supplied request data is invalid.
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Return HTTP 400 if the requested operation cannot be performed.
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpGet]
     public async Task<IActionResult> Mine(CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
-        var farmerId = GetFarmerId();
+        try
+        {
+            // Retrieve all supply requests belonging to the current farmer.
+            var result = await _supplyRequestService.GetMineAsync(GetFarmerId(), ct);
 
-        // Retrieve all supply requests belonging to the current farmer.
-        var result = await _supplyRequestService.GetMineAsync(farmerId, ct);
-
-        return Ok(result);
+            // Return the farmer's supply requests.
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Return HTTP 401 if the farmer ID is invalid.
+            return Unauthorized(new { message = ex.Message });
+        }
     }
 
     [HttpGet("{id:int}")]
@@ -56,22 +75,29 @@ public class SupplyRequestsController : ControllerBase
         int id,
         CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
-        var farmerId = GetFarmerId();
-
-        // Retrieve the specified supply request.
-        var request = await _supplyRequestService.GetAsync(farmerId, id, ct);
-
-        // Return NotFound if the supply request does not exist or is not accessible.
-        if (request == null)
+        try
         {
-            return NotFound(new
-            {
-                message = "Supply request not found."
-            });
-        }
+            // Retrieve the specified supply request using the farmer ID.
+            var request = await _supplyRequestService.GetAsync(
+                GetFarmerId(), id, ct);
 
-        return Ok(request);
+            // Return NotFound if the supply request does not exist or is not accessible.
+            if (request == null)
+            {
+                return NotFound(new
+                {
+                    message = "Supply request not found."
+                });
+            }
+
+            // Return the requested supply request.
+            return Ok(request);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Return HTTP 401 if the farmer is not authorized.
+            return Unauthorized(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{id:int}")]
@@ -80,43 +106,72 @@ public class SupplyRequestsController : ControllerBase
         [FromBody] UpdateSupplyRequestDto updateDto,
         CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
-        var farmerId = GetFarmerId();
-
-        // Update the specified supply request.
-        var updated = await _supplyRequestService.UpdateAsync(farmerId, id, updateDto, ct);
-
-        // Return NotFound if the supply request does not exist or is not accessible.
-        if (updated == null)
+        try
         {
-            return NotFound(new
-            {
-                message = "Supply request not found."
-            });
-        }
+            // Update the specified supply request using the provided details.
+            var updated = await _supplyRequestService.UpdateAsync(
+                GetFarmerId(), id, updateDto, ct);
 
-        return Ok(updated);
+            // Return NotFound if the supply request does not exist or is not accessible.
+            if (updated == null)
+            {
+                return NotFound(new
+                {
+                    message = "Supply request not found."
+                });
+            }
+
+            // Return the updated supply request.
+            return Ok(updated);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Return HTTP 401 if the farmer is not authorized.
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            // Return HTTP 400 if the supplied update data is invalid.
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Return HTTP 400 if the requested update cannot be performed.
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Cancel(int id, CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
-        var farmerId = GetFarmerId();
-
-        // Cancel the specified supply request.
-        var cancelled = await _supplyRequestService.CancelAsync(farmerId, id, ct);
-
-        // Return NotFound if the supply request does not exist or is not accessible.
-        if (!cancelled)
+        try
         {
-            return NotFound(new
-            {
-                message = "Supply request not found."
-            });
-        }
+            // Cancel the specified supply request.
+            var cancelled = await _supplyRequestService.CancelAsync(
+                GetFarmerId(), id, ct);
 
-        return NoContent();
+            // Return NotFound if the supply request does not exist or is not accessible.
+            if (!cancelled)
+            {
+                return NotFound(new
+                {
+                    message = "Supply request not found."
+                });
+            }
+
+            // Return HTTP 204 No Content when cancellation is successful.
+            return NoContent();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            // Return HTTP 401 if the farmer is not authorized.
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Return HTTP 400 if the cancellation cannot be performed.
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     private int GetFarmerId()
