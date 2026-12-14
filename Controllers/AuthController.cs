@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using AgriConnectApi.DTOs;
+using AuthDtos = AgriConnectApi.DTOs.Auth;
 using AgriConnectApi.IServices;
 
 namespace AgriConnectApi.Controllers;
@@ -39,7 +40,7 @@ public class AuthController : ControllerBase
 
         if (result == null)
             return Unauthorized(new { message = "Invalid email or password." });
-        
+
         return Ok(result);
     }
 
@@ -51,7 +52,45 @@ public class AuthController : ControllerBase
 
         if (result == null)
             return NotFound(new { message = "User not found." });
+
         return Ok(result);
     }
 
+    [HttpPost("farmer/register")]
+    [AllowAnonymous]
+    public async Task<ActionResult<AuthDtos.RegisteredResponseDto>> FarmerRegister(
+        [FromBody] AuthDtos.RegisterFarmerDto registerDto,
+        CancellationToken ct)
+    {
+        var result = await _authService.FarmerRegisterAsync(registerDto, ct);
+
+        if (result == null)
+        {
+            return BadRequest(new
+            {
+                message = "Registration failed. Email may have already been registered."
+            });
+        }
+
+        return Ok(result);
+    }
+
+    [HttpPost("farmer/login")]
+    [AllowAnonymous]
+    public async Task<ActionResult<AuthDtos.LoginResponseDto>> FarmerLogin(
+        [FromBody] AuthDtos.LoginDto loginDto,
+        CancellationToken ct)
+    {
+        var result = await _authService.FarmerLoginAsync(loginDto, ct);
+
+        if (result == null)
+        {
+            return Unauthorized(new
+            {
+                message = "Invalid email or password."
+            });
+        }
+
+        return Ok(result);
+    }
 }
