@@ -1,0 +1,94 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using AgriConnectApi.Data;
+using AgriConnectApi.DTOs.Auth;
+using AgriConnectApi.IServices;
+using AgriConnectApi.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+namespace AgriConnectApi.Services;
+
+public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHasher<Farmer> hasher) : IAuthService
+{
+    public async Task<RegisteredResponseDto> RegisterAsync(RegisterFarmerDto dto, CancellationToken ct)
+    {
+        var email = dto.Email.Trim().ToLowerInvariant();
+        if (await db.Farmers.AnyAsync(x => x.Email == email, ct))
+        {
+            throw new InvalidOperationException("Email is already registered.");
+        }
+
+        var farmer = new Farmer
+        {
+            FullName = dto.FullName.Trim(),
+            Email = email,
+            Phone = dto.Phone.Trim(),
+            Address = dto.Address.Trim(),
+            District = dto.District.Trim()
+        };
+
+        farmer.PasswordHash = hasher.HashPassword(farmer, dto.Password);
+
+        db.Farmers.Add(farmer);
+        await db.SaveChangesAsync(ct);
+
+        return new RegisteredResponseDto
+        {
+            UserId = farmer.Id,
+            FullName = farmer.FullName,
+            Email = farmer.Email,
+            Role = "Farmer",
+            PhoneNumber = farmer.Phone,
+            Address = farmer.Address,
+            District = farmer.District,
+            CreatedAt = farmer.CreatedAtUtc
+        };
+    }
+
+    public async Task<LoginResponseDto> LoginAsync(LoginDto dto, CancellationToken ct)
+    {
+        var email = dto.Email.Trim().ToLowerInvariant();
+        var farmer = await db.Farmers.SingleOrDefaultAsync(x => x.Email == email && x.IsActive, ct);
+
+        if (farmer is null || hasher.VerifyHashedPassword(farmer, farmer.PasswordHash, dto.Password) == PasswordVerificationResult.Failed)
+        {
+            throw new UnauthorizedAccessException("Invalid email or password.");
+        }
+
+        var section = config.GetSection("Jwt");
+        var expiresMinutes = int.TryParse(section["ExpiryMinutes"], out var m) ? m : 60;
+        var expiresAt = DateTime.UtcNow.AddMinutes(expiresMinutes);
+        var jwtKey = section["Key"] ?? section["SigningKey"]
+            ?? throw new InvalidOperationException("JWT Key is missing.");
+
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, farmer.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Email, farmer.Email),
+            new Claim(ClaimTypes.Name, farmer.FullName),
+            new Claim(ClaimTypes.Role, "Farmer")
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: section["Issuer"],
+            audience: section["Audience"],
+            claims: claims,
+            notBefore: DateTime.UtcNow,
+            expires: expiresAt,
+            signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+
+        return new LoginResponseDto
+        {
+            UserId = farmer.Id,
+            Token = new JwtSecurityTokenHandler().WriteToken(token),
+            ExpiresIn = expiresMinutes * 60,
+            Email = farmer.Email,
+            FullName = farmer.FullName,
+            Role = "Farmer"
+        };
+    }
+}
