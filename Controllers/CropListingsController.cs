@@ -68,13 +68,13 @@ public class CropListingsController : ControllerBase
         [FromBody] UpdateCropListingDto updateDto,
         CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
+        
         var farmerId = GetFarmerId();
 
         // Update the specified crop listing.
         var updated = await _cropListingService.UpdateAsync(farmerId, id, updateDto, ct);
 
-        // Return NotFound if the crop listing does not exist or is not accessible.
+        
         if (updated == null)
         {
             return NotFound(new
@@ -93,13 +93,13 @@ public class CropListingsController : ControllerBase
         [FromBody] UpdateCropListingStatusDto statusDto,
         CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
+        
         var farmerId = GetFarmerId();
 
         // Update the status of the specified crop listing.
         var updated = await _cropListingService.UpdateStatusAsync(farmerId, id, statusDto, ct);
 
-        // Return NotFound if the crop listing does not exist or is not accessible.
+       
         if (updated == null)
         {
             return NotFound(new
@@ -118,10 +118,10 @@ public class CropListingsController : ControllerBase
         // Get the authenticated farmer's ID.
         var farmerId = GetFarmerId();
 
-        // Delete the specified crop listing.
+        // Del crop listing.
         var deleted = await _cropListingService.DeleteAsync(farmerId, id, ct);
 
-        // Return NotFound if the crop listing does not exist or is not accessible.
+        
         if (!deleted)
         {
             return NotFound(new
@@ -130,17 +130,17 @@ public class CropListingsController : ControllerBase
             });
         }
 
-        // Return HTTP 204 No Content when deletion is successful.
+        // Return HTTP 204 if successful.
         return NoContent();
     }
 
     private int GetFarmerId()
     {
-        // Retrieve the farmer ID from the NameIdentifier or subject claim.
+        // Retrieve the farmer ID 
         var raw = User.FindFirstValue(ClaimTypes.NameIdentifier)
                   ?? User.FindFirstValue("sub");
 
-        // Validate and convert the farmer ID into an integer.
+        // Validate and convert the farmer ID into an int.
         if (!int.TryParse(raw, out var id))
         {
             throw new UnauthorizedAccessException("Invalid farmer ID claim.");

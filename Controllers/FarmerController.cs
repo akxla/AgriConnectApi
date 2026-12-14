@@ -27,10 +27,10 @@ public class FarmersController : ControllerBase
         // Get the farmer ID from the authenticated user's
         var farmerId = GetFarmerId();
 
-        // Retrieve the farmer profile using the farmer ID.
+        // Retrieve using the farmer ID.
         var farmer = await _farmerService.GetAsync(farmerId, ct);
 
-        // Return NotFound if the farmer does not exist.
+        
         if (farmer == null)
         {
             return NotFound(new
@@ -47,10 +47,10 @@ public class FarmersController : ControllerBase
         [FromBody] UpdateFarmerDto updateDto,
         CancellationToken ct)
     {
-        // Get the farmer ID from the authenticated user's claims.
+       
         var farmerId = GetFarmerId();
 
-        // Update the farmer profile using the provided details.
+        // Update profile
         var updated = await _farmerService.UpdateAsync(farmerId, updateDto, ct);
 
 
@@ -71,7 +71,7 @@ public class FarmersController : ControllerBase
         var raw = User.FindFirstValue(ClaimTypes.NameIdentifier)
                   ?? User.FindFirstValue("sub");
 
-        // Validate and convert the farmer ID into an integer.
+        // Validate and convert the farmer ID into an int
         if (!int.TryParse(raw, out var id))
         {
             throw new UnauthorizedAccessException("Invalid farmer ID claim.");

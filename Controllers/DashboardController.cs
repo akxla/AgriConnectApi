@@ -25,18 +25,18 @@ public class DashboardController : ControllerBase
     {
         try
         {
-            // Get the authenticated farmer's ID from the user claims.
+            // Get the authenticated farmer's ID 
             var farmerId = GetFarmerId();
 
-            // Retrieve dashboard information for the specified farmer.
+            // Retrieve dashboard information
             var result = await _dashboardService.GetAsync(farmerId, ct);
 
-            // Return the farmer's dashboard information.
+            
             return Ok(result);
         }
         catch (UnauthorizedAccessException ex)
         {
-            // Return HTTP 401 if the farmer ID is invalid or unauthorized.
+            // Return HTTP 401 not authorized.
             return Unauthorized(new
             {
                 message = ex.Message
@@ -51,7 +51,7 @@ public class DashboardController : ControllerBase
         var raw = User.FindFirstValue(ClaimTypes.NameIdentifier)
                   ?? User.FindFirstValue("sub");
 
-        // Validate and convert the farmer ID into an integer.
+        // Validate and convert the farmer ID into an int
         if (!int.TryParse(raw, out var id))
         {
             throw new UnauthorizedAccessException("Invalid farmer ID claim.");
