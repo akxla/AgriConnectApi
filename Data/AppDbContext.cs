@@ -15,6 +15,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         public DbSet<AgricultureOfficer> AgricultureOfficers
             => Set<AgricultureOfficer>();
+        public DbSet<AdminAuditLog> AdminAuditLogs
+            => Set<AdminAuditLog>();
 
     
         public DbSet<Recommendation> Recommendations
@@ -86,5 +88,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        modelBuilder.Entity<AdminAuditLog>()
+                .HasIndex(a => a.CreatedAtUtc);
+                
     }
 }

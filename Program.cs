@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddControllers();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddOpenApi();
 
@@ -21,6 +22,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
         ?? throw new InvalidOperationException(
             "Database connection string not found.")));
+
+var officerServiceUrl = builder.Configuration["OfficerService:BaseUrl"];
+if (!string.IsNullOrWhiteSpace(officerServiceUrl) &&
+    Uri.TryCreate(officerServiceUrl, UriKind.Absolute, out var officerUri) &&
+    (officerUri.Scheme == Uri.UriSchemeHttp || officerUri.Scheme == Uri.UriSchemeHttps))
+{
+    builder.Services.AddHttpClient("OfficerService", client =>
+    {
+        client.BaseAddress = officerUri;
+        client.Timeout = TimeSpan.FromSeconds(15);
+    });
+}
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"]!;
@@ -46,7 +59,7 @@ builder.Services.AddAuthentication(options =>
 });
 builder.Services.AddAuthorization();
 
-//Dependency Injection
+// Dependency Injection
 //code
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
@@ -64,32 +77,32 @@ builder.Services.AddScoped<
     IQuotationVerificationService,
     QuotationVerificationService>();
 
-    builder.Services.AddScoped<
+builder.Services.AddScoped<
     ISupplyRequestReviewService,
     SupplyRequestReviewService>();
 
-    builder.Services.AddScoped<
+builder.Services.AddScoped<
     IAdminOfficerDirectoryService,
     AdminOfficerDirectoryService>();
 
-    builder.Services.AddScoped<
+builder.Services.AddScoped<
     IAdminOfficerManagementService,
     AdminOfficerManagementService>();
-    
- builder.Services.AddScoped<
+
+builder.Services.AddScoped<
     IAdminDashboardService,
     AdminDashboardService>();
 
-    builder.Services.AddScoped<
+builder.Services.AddScoped<
     IOfficerProfileService,
     OfficerProfileService>();
 
-    builder.Services.AddScoped<
+builder.Services.AddScoped<
     IRecommendationService,
     RecommendationService>();
 
 
-//CORS  for  cross-origin requests
+// CORS for cross-origin requests
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -110,7 +123,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAll");
 
-//For frontend
+// For frontend
 app.UseDefaultFiles(); // Automatically serves wwwroot/index.html at "/"
 app.UseStaticFiles();  // Serves files inside wwwroot/
 
