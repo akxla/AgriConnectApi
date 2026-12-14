@@ -1,4 +1,4 @@
-
+﻿
 using AgriConnectApi.DTOs.QuotationVerification;
 using AgriConnectApi.IServices;
 
@@ -9,7 +9,7 @@ namespace AgriConnectApi.Controllers
 {
     [ApiController]
     [Route("api/agricultureofficers/quotations")]
-    [Authorize(Roles = "AgricultureOfficer")]
+    [Authorize(Roles = "Agricultural_Officer")]
     public class QuotationVerificationController : ControllerBase
     {
         private readonly IQuotationVerificationService _service;
@@ -66,3 +66,4 @@ namespace AgriConnectApi.Controllers
         }
     }
 }
+

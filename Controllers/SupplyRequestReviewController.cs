@@ -1,4 +1,4 @@
-
+﻿
 using AgriConnectApi.DTOs.SupplyRequestReview;
 using AgriConnectApi.IServices;
 
@@ -9,7 +9,7 @@ namespace AgriConnectApi.Controllers
 {
     [ApiController]
     [Route("api/agricultureofficers/supplyrequests")]
-    [Authorize(Roles = "AgricultureOfficer")]
+    [Authorize(Roles = "Agricultural_Officer")]
     public class SupplyRequestReviewController : ControllerBase
     {
         private readonly ISupplyRequestReviewService _service;
@@ -89,3 +89,4 @@ namespace AgriConnectApi.Controllers
         }
     }
 }
+

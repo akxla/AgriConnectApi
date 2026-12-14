@@ -1,4 +1,4 @@
-
+﻿
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,7 +12,7 @@ namespace AgriConnectApi.Controllers
 {
     [ApiController]
     [Route("api/agricultureofficers/dashboard")]
-    [Authorize(Roles = "AgricultureOfficer")]
+    [Authorize(Roles = "Agricultural_Officer")]
     public class OfficerDashboardController : ControllerBase
     {
         private readonly IOfficerDashboardService _dashboardService;
@@ -61,3 +61,4 @@ namespace AgriConnectApi.Controllers
         }
     }
 }
+

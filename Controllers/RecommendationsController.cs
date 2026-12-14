@@ -1,4 +1,4 @@
-
+﻿
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -60,7 +60,7 @@ namespace AgriConnectApi.Controllers
 
         // GET: api/recommendations/mine
         [HttpGet("mine")]
-        [Authorize(Roles = "AgricultureOfficer")]
+        [Authorize(Roles = "Agricultural_Officer")]
         public async Task<IActionResult> GetMine(
             CancellationToken cancellationToken)
         {
@@ -94,7 +94,7 @@ namespace AgriConnectApi.Controllers
 
         // POST: api/recommendations
         [HttpPost]
-        [Authorize(Roles = "AgricultureOfficer")]
+        [Authorize(Roles = "Agricultural_Officer")]
         public async Task<IActionResult> Create(
             [FromBody] CreateRecommendationDto dto,
             CancellationToken cancellationToken)
@@ -146,7 +146,7 @@ namespace AgriConnectApi.Controllers
 
         // PUT: api/recommendations/5
         [HttpPut("{id:int}")]
-        [Authorize(Roles = "AgricultureOfficer")]
+        [Authorize(Roles = "Agricultural_Officer")]
         public async Task<IActionResult> Update(
             int id,
             [FromBody] UpdateRecommendationDto dto,
@@ -210,7 +210,7 @@ namespace AgriConnectApi.Controllers
         // DELETE: api/recommendations/5
         // Soft delete: mark the recommendation as Archived.
         [HttpDelete("{id:int}")]
-        [Authorize(Roles = "AgricultureOfficer")]
+        [Authorize(Roles = "Agricultural_Officer")]
         public async Task<IActionResult> Archive(
             int id,
             CancellationToken cancellationToken)
@@ -269,3 +269,4 @@ namespace AgriConnectApi.Controllers
         }
     }
 }
+
