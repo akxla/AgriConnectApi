@@ -1,8 +1,6 @@
 using System.Security.Claims;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
 using AgriConnectApi.DTOs.Farmer;
 using AgriConnectApi.IServices;
 
@@ -26,7 +24,7 @@ public class FarmersController : ControllerBase
     [HttpGet("me")]
     public async Task<ActionResult<FarmerResponseDto>> Me(CancellationToken ct)
     {
-        // Get the farmer ID from the authenticated user's claims.
+        // Get the farmer ID from the authenticated user's
         var farmerId = GetFarmerId();
 
         // Retrieve the farmer profile using the farmer ID.
@@ -41,7 +39,6 @@ public class FarmersController : ControllerBase
             });
         }
 
-        // Return the farmer profile details.
         return Ok(farmer);
     }
 
@@ -56,7 +53,7 @@ public class FarmersController : ControllerBase
         // Update the farmer profile using the provided details.
         var updated = await _farmerService.UpdateAsync(farmerId, updateDto, ct);
 
-        // Return NotFound if the farmer does not exist.
+
         if (updated == null)
         {
             return NotFound(new
@@ -65,7 +62,6 @@ public class FarmersController : ControllerBase
             });
         }
 
-        // Return the updated farmer profile.
         return Ok(updated);
     }
 
