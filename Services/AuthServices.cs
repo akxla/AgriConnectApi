@@ -13,7 +13,7 @@ namespace AgriConnectApi.Services;
 
 public class AuthService(FarmerDbContext db, IConfiguration config, IPasswordHasher<Farmer> hasher) : IAuthService
 {
-    public async Task<RegisteredResponseDto> RegisterAsync(RegisterFarmerDto dto, CancellationToken ct)
+    public async Task<RegisteredResponseDto> FarmerRegister(RegisterFarmerDto dto, CancellationToken ct)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         if (await db.Farmers.AnyAsync(x => x.Email == email, ct))
