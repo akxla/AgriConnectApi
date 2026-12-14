@@ -34,7 +34,9 @@ namespace AgriConnectApi.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        // Supplier Navigation Properties
         public ICollection<Quotation>? Quotations {get; set;}
         public ICollection<SupplierInventory>? SupplierInventoryItems {get; set;}
+        public ICollection<SupplierRegionScope>? SupplierRegionScopes {get; set;}
     }
 }

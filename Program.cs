@@ -7,6 +7,7 @@ using Scalar.AspNetCore;
 using AgriConnectApi.Data;
 using AgriConnectApi.IServices;
 using AgriConnectApi.Services;
+using AgriConnectApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +49,12 @@ builder.Services.AddAuthorization();
 //Dependency Injection
 //code
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<ISupplierRegionScopeService, SupplierRegionScopeService>();
+builder.Services.AddScoped<ICropMarketplaceService, CropMarketplaceService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IQuotationService, QuotationService>();
+builder.Services.AddScoped<ISupplierDashboardService, SupplierDashboardService>();
 
 builder.Services.AddScoped<
     IOfficerDashboardService,

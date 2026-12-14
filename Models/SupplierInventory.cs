@@ -21,8 +21,8 @@ public class SupplierInventory
     public decimal PricePerUnit { get; set; }
 
     [Required]
-    public int Free_Stock_Quantity { get; set; }
+    public decimal Free_Stock_Quantity { get; set; }
 
     [Required]
-    public int Committed_Quantity { get; set; }
+    public decimal Committed_Quantity { get; set; }
 }

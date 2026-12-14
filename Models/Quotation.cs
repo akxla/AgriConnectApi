@@ -10,20 +10,26 @@ namespace AgriConnectApi.Models;
 
         [Required]
         public int RequestID { get; set; }
-        //[ForeignKey(nameof(RequestID))]
-        //public Request? Request { get; set; }
+        [ForeignKey(nameof(RequestID))]
+        public SupplyRequest? Request { get; set; }
 
         [Required]
         public int SupplierID { get; set; }
 
         [ForeignKey(nameof(SupplierID))]
         public User? Supplier { get; set; }
+        
+        [Required]
+        public int ProductID { get; set; }
+
+        [ForeignKey(nameof(ProductID))]
+        public Product? Product { get; set; }
 
         [Required]
         public decimal PricePerUnit { get; set; }
 
         [Required]
-        public int StockQuantity { get; set; }
+        public decimal StockQuantity { get; set; }
         
         [Required]
         public DateTime EstimatedDate { get; set; }
@@ -33,5 +39,8 @@ namespace AgriConnectApi.Models;
         [Required]
         [MaxLength(20)]
         public string VerificationStatus { get; set; } = string.Empty;
-        // Pending, Approved, Rejected
+        // By Agri-Officer: Pending, Approved, Rejected
+
+        public string OrderSelectionStatus  { get; set; } = string.Empty;
+        // Farmers decision about ordering: No, Pending, Yes
     }
