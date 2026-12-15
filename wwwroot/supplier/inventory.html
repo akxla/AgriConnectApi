@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Supplier Inventory</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+  <strong>AgriConnect Supplier</strong>
+  <a href="/supplier/dashboard.html">Dashboard</a>
+  <a href="/supplier/regions.html">Region Scope</a>
+  <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+  <a href="/supplier/inventory.html">Inventory</a>
+  <a href="/supplier/marketplace.html">Marketplace</a>
+  <a href="/supplier/orders.html">Orders</a>
+  <button onclick="logout()" style="margin-left:auto;">Logout</button>
+</nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <!-- Personal Inventory -->
+    <div class="section">
+      <h2>My Inventory</h2>
+      <input type="text" id="myInventorySearch" placeholder="Search my inventory..." />
+      <button onclick="searchMyInventory()">Search</button>
+      <button onclick="loadMyInventory()">Show All</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Free Stock</th>
+            <th>Committed</th>
+            <th>Unit Price</th>
+            <th>Update (Free Stock / Price)</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+        <tbody id="myInventoryTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Add Selected Global Product to Personal Inventory -->
+    <div class="section">
+      <h2>Add to My Inventory</h2>
+      <p id="selectedProductText">Selected product: None (click Select in Global Products below)</p>
+      <input type="hidden" id="selectedProductId" />
+
+      <label>Free Stock Quantity</label><br />
+      <input type="number" step="0.01" id="addFreeStock" /><br />
+
+      <label>Unit Price</label><br />
+      <input type="number" step="0.01" id="addUnitPrice" /><br />
+
+      <button onclick="addSelectedProductToInventory()">Add to Inventory</button>
+    </div>
+
+    <!-- Global Products -->
+    <div class="section">
+      <h2>Global Products</h2>
+      <input type="text" id="globalProductSearch" placeholder="Search global products..." />
+      <button onclick="searchGlobalProducts()">Search</button>
+      <button onclick="loadGlobalProducts()">Show All</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Unit</th>
+            <th>Description</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="globalProductsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Add New Product to System -->
+    <div class="section">
+      <h2>Add New Global Product to System</h2>
+      <label>Product Name</label><br />
+      <input type="text" id="newProdName" /><br />
+
+      <label>Category</label><br />
+      <select id="newProdCategory">
+        <option value="Supplies">Supplies</option>
+        <option value="Tools">Tools</option>
+        <option value="Fertilizers">Fertilizers</option>
+        <option value="Seeds">Seeds</option>
+        <option value="Pesticides">Pesticides</option>
+        <option value="Equipment">Equipment</option>
+      </select><br />
+
+      <label>Unit</label><br />
+      <input type="text" id="newProdUnit" placeholder="kg, L, Bag, Box" /><br />
+
+      <label>Description</label><br />
+      <input type="text" id="newProdDesc" /><br />
+
+      <button onclick="createGlobalProduct()">Create Product</button>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/supplier/inventory.js"></script>
+</body>
+</html>
