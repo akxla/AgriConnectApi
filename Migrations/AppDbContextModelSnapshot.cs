@@ -22,6 +22,42 @@ namespace AgriConnectApi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("AgriConnectApi.Models.AdminAuditLog", b =>
+                {
+                    b.Property<int>("AuditLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AuditLogId"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("AdminUserId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("NewStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("OfficerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("PreviousStatus")
+                        .HasColumnType("bit");
+
+                    b.HasKey("AuditLogId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.ToTable("AdminAuditLogs");
+                });
+
             modelBuilder.Entity("AgriConnectApi.Models.AgricultureOfficer", b =>
                 {
                     b.Property<int>("OfficerId")
@@ -69,6 +105,161 @@ namespace AgriConnectApi.Migrations
                     b.ToTable("AgricultureOfficers");
                 });
 
+            modelBuilder.Entity("AgriConnectApi.Models.CropListing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CropName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("FarmerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<decimal>("PricePerUnit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FarmerId");
+
+                    b.HasIndex("Status", "CreatedAtUtc");
+
+                    b.ToTable("CropListings");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Farmer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Farmers");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AgreedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("ConfirmedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FarmerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("QuotationId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("SupplyRequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FarmerId");
+
+                    b.HasIndex("QuotationId")
+                        .IsUnique();
+
+                    b.HasIndex("SupplyRequestId");
+
+                    b.ToTable("Orders");
+                });
+
             modelBuilder.Entity("AgriConnectApi.Models.Product", b =>
                 {
                     b.Property<int>("ProductID")
@@ -84,10 +275,20 @@ namespace AgriConnectApi.Migrations
                         .HasColumnType("nvarchar(50)")
                         .HasDefaultValue("Supplies");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<string>("ProductName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.HasKey("ProductID");
 
@@ -108,15 +309,23 @@ namespace AgriConnectApi.Migrations
                     b.Property<DateTime>("EstimatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("OrderSelectionStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("PricePerUnit")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
                     b.Property<int>("RequestID")
                         .HasColumnType("int");
 
-                    b.Property<int>("StockQuantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("StockQuantity")
+                        .HasPrecision(13, 3)
+                        .HasColumnType("decimal(13,3)");
 
                     b.Property<int>("SupplierID")
                         .HasColumnType("int");
@@ -127,6 +336,10 @@ namespace AgriConnectApi.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("QuotationID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("RequestID");
 
                     b.HasIndex("SupplierID");
 
@@ -175,6 +388,27 @@ namespace AgriConnectApi.Migrations
                     b.ToTable("Recommendations");
                 });
 
+            modelBuilder.Entity("AgriConnectApi.Models.Region", b =>
+                {
+                    b.Property<int>("RegionID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RegionID"));
+
+                    b.Property<string>("RegionName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("RegionID");
+
+                    b.HasIndex("RegionName")
+                        .IsUnique();
+
+                    b.ToTable("Regions");
+                });
+
             modelBuilder.Entity("AgriConnectApi.Models.SupplierInventory", b =>
                 {
                     b.Property<int>("SupplierID")
@@ -183,11 +417,13 @@ namespace AgriConnectApi.Migrations
                     b.Property<int>("ProductID")
                         .HasColumnType("int");
 
-                    b.Property<int>("Committed_Quantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Committed_Quantity")
+                        .HasPrecision(13, 3)
+                        .HasColumnType("decimal(13,3)");
 
-                    b.Property<int>("Free_Stock_Quantity")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Free_Stock_Quantity")
+                        .HasPrecision(13, 3)
+                        .HasColumnType("decimal(13,3)");
 
                     b.Property<decimal>("PricePerUnit")
                         .HasPrecision(18, 2)
@@ -198,6 +434,72 @@ namespace AgriConnectApi.Migrations
                     b.HasIndex("ProductID");
 
                     b.ToTable("SupplierInventories");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.SupplierRegionScope", b =>
+                {
+                    b.Property<int>("SupplierID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RegionID")
+                        .HasColumnType("int");
+
+                    b.HasKey("SupplierID", "RegionID");
+
+                    b.HasIndex("RegionID");
+
+                    b.ToTable("SupplierRegionScopes");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.SupplyRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeliveryLocation")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("FarmerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateOnly>("PreferredDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FarmerId", "CreatedAtUtc");
+
+                    b.ToTable("SupplyRequests");
                 });
 
             modelBuilder.Entity("AgriConnectApi.Models.User", b =>
@@ -250,13 +552,59 @@ namespace AgriConnectApi.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("AgriConnectApi.Models.CropListing", b =>
+                {
+                    b.HasOne("AgriConnectApi.Models.Farmer", "Farmer")
+                        .WithMany("CropListings")
+                        .HasForeignKey("FarmerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Farmer");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Order", b =>
+                {
+                    b.HasOne("AgriConnectApi.Models.Farmer", "Farmer")
+                        .WithMany("Orders")
+                        .HasForeignKey("FarmerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AgriConnectApi.Models.SupplyRequest", "SupplyRequest")
+                        .WithMany("Orders")
+                        .HasForeignKey("SupplyRequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Farmer");
+
+                    b.Navigation("SupplyRequest");
+                });
+
             modelBuilder.Entity("AgriConnectApi.Models.Quotation", b =>
                 {
+                    b.HasOne("AgriConnectApi.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgriConnectApi.Models.SupplyRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("AgriConnectApi.Models.User", "Supplier")
                         .WithMany("Quotations")
                         .HasForeignKey("SupplierID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Request");
 
                     b.Navigation("Supplier");
                 });
@@ -291,9 +639,58 @@ namespace AgriConnectApi.Migrations
                     b.Navigation("Supplier");
                 });
 
+            modelBuilder.Entity("AgriConnectApi.Models.SupplierRegionScope", b =>
+                {
+                    b.HasOne("AgriConnectApi.Models.Region", "Region")
+                        .WithMany("SupplierScopes")
+                        .HasForeignKey("RegionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AgriConnectApi.Models.User", "Supplier")
+                        .WithMany("SupplierRegionScopes")
+                        .HasForeignKey("SupplierID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Region");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.SupplyRequest", b =>
+                {
+                    b.HasOne("AgriConnectApi.Models.Farmer", "Farmer")
+                        .WithMany("SupplyRequests")
+                        .HasForeignKey("FarmerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Farmer");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Farmer", b =>
+                {
+                    b.Navigation("CropListings");
+
+                    b.Navigation("Orders");
+
+                    b.Navigation("SupplyRequests");
+                });
+
             modelBuilder.Entity("AgriConnectApi.Models.Product", b =>
                 {
                     b.Navigation("InventoryItems");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.Region", b =>
+                {
+                    b.Navigation("SupplierScopes");
+                });
+
+            modelBuilder.Entity("AgriConnectApi.Models.SupplyRequest", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("AgriConnectApi.Models.User", b =>
@@ -301,6 +698,8 @@ namespace AgriConnectApi.Migrations
                     b.Navigation("Quotations");
 
                     b.Navigation("SupplierInventoryItems");
+
+                    b.Navigation("SupplierRegionScopes");
                 });
 #pragma warning restore 612, 618
         }
