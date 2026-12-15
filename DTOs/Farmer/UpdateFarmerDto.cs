@@ -8,7 +8,7 @@ public class UpdateFarmerDto
 
     [Required] 
     [StringLength(30)] 
-    public string Phone { get; set; } = "";
+    public string PhoneNumber { get; set; } = "";
 
     [Required]
     [StringLength(300)] 

@@ -13,7 +13,6 @@ using AgriConnectApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
 
@@ -39,35 +38,38 @@ if (!string.IsNullOrWhiteSpace(officerServiceUrl) &&
 }
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-var secretKey = jwtSettings["SecretKey"]!;
+var jwtFallback = builder.Configuration.GetSection("Jwt");
+var secretKey = (jwtSettings["SecretKey"] ?? jwtFallback["SigningKey"] ?? jwtFallback["Key"])!;
+var issuer = jwtSettings["Issuer"] ?? jwtFallback["Issuer"];
+var audience = jwtSettings["Audience"] ?? jwtFallback["Audience"];
 
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
-.AddJwtBearer(FileOptions =>
+.AddJwtBearer(options =>
 {
-    FileOptions.TokenValidationParameters = new TokenValidationParameters
+    options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
         ValidateIssuer = true,
-        ValidIssuer = jwtSettings["Issuer"],
+        ValidIssuer = issuer,
         ValidateAudience = true,
-        ValidAudience = jwtSettings["Audience"],
+        ValidAudience = audience,
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
 });
+
 builder.Services.AddAuthorization();
 
-// Dependency Injection
-//code
+// Shared Authentication
+builder.Services.AddScoped<IPasswordHasher<Farmer>, PasswordHasher<Farmer>>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Farmer Services
-builder.Services.AddScoped<IPasswordHasher<Farmer>, PasswordHasher<Farmer>>();
 builder.Services.AddScoped<IFarmerService, FarmerProfileService>();
 builder.Services.AddScoped<ISupplyRequestService, SupplyRequestService>();
 builder.Services.AddScoped<ICropListingService, CropListingService>();
@@ -82,39 +84,15 @@ builder.Services.AddScoped<ISupplierOrderService, SupplierOrderService>();
 builder.Services.AddScoped<IQuotationService, QuotationService>();
 builder.Services.AddScoped<ISupplierDashboardService, SupplierDashboardService>();
 
-// Officer & Admin
-builder.Services.AddScoped<
-    IOfficerDashboardService,
-    OfficerDashboardService>();
-
-builder.Services.AddScoped<
-    IQuotationVerificationService,
-    QuotationVerificationService>();
-
-builder.Services.AddScoped<
-    ISupplyRequestReviewService,
-    SupplyRequestReviewService>();
-
-builder.Services.AddScoped<
-    IAdminOfficerDirectoryService,
-    AdminOfficerDirectoryService>();
-
-builder.Services.AddScoped<
-    IAdminOfficerManagementService,
-    AdminOfficerManagementService>();
-
-builder.Services.AddScoped<
-    IAdminDashboardService,
-    AdminDashboardService>();
-
-builder.Services.AddScoped<
-    IOfficerProfileService,
-    OfficerProfileService>();
-
-builder.Services.AddScoped<
-    IRecommendationService,
-    RecommendationService>();
-
+// Officer & Admin Services
+builder.Services.AddScoped<IOfficerDashboardService, OfficerDashboardService>();
+builder.Services.AddScoped<IQuotationVerificationService, QuotationVerificationService>();
+builder.Services.AddScoped<ISupplyRequestReviewService, SupplyRequestReviewService>();
+builder.Services.AddScoped<IAdminOfficerDirectoryService, AdminOfficerDirectoryService>();
+builder.Services.AddScoped<IAdminOfficerManagementService, AdminOfficerManagementService>();
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+builder.Services.AddScoped<IOfficerProfileService, OfficerProfileService>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 
 // CORS for cross-origin requests
 builder.Services.AddCors(options =>
@@ -122,8 +100,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAll", policy =>
     {
         policy.AllowAnyOrigin()
-            .AllowAnyMethod()
-            .AllowAnyHeader();
+              .AllowAnyMethod()
+              .AllowAnyHeader();
     });
 });
 
@@ -134,20 +112,20 @@ app.UseExceptionHandler(exceptionApp =>
 {
     exceptionApp.Run(async context =>
     {
-        var error = context.Features.Get<IExceptionHandlerFeature>()?.Error;
-        var (status, title) = error switch
+        var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+        var statusCode = exception switch
         {
-            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
-            KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
-            ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request"),
-            InvalidOperationException => (StatusCodes.Status409Conflict, "Conflict"),
-            _ => (StatusCodes.Status500InternalServerError, "Server Error")
+            ArgumentException => StatusCodes.Status400BadRequest,
+            UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
+            KeyNotFoundException => StatusCodes.Status404NotFound,
+            InvalidOperationException => StatusCodes.Status409Conflict,
+            _ => StatusCodes.Status500InternalServerError
         };
 
+        context.Response.StatusCode = statusCode;
         await Results.Problem(
-            title: title,
-            detail: error?.Message,
-            statusCode: status
+            detail: exception?.Message,
+            statusCode: statusCode
         ).ExecuteAsync(context);
     });
 });
@@ -165,7 +143,6 @@ app.UseDefaultFiles(); // Automatically serves wwwroot/index.html at "/"
 app.UseStaticFiles();  // Serves files inside wwwroot/
 
 app.UseAuthentication();
-
 app.UseAuthorization();
 
 app.MapControllers();

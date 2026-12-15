@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect - Orders</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo">AgriConnect</div>
+      <div class="sidebar-subtitle">Farmer Portal</div>
+      <a href="/farmer/dashboard.html">Dashboard</a>
+      <a href="/farmer/profile.html">My Profile</a>
+      <a href="/farmer/requests.html">Supply Requests</a>
+      <a href="/farmer/crops.html">My Crops</a>
+      <a href="/farmer/marketplace.html">Marketplace</a>
+      <a href="/farmer/orders.html" class="active">Orders</a>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1>Orders</h1>
+        <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+      </header>
+
+      <main class="page-content">
+        <div id="message" class="message" hidden></div>
+
+        <div class="card">
+          <h2>Confirm Order</h2>
+          <form id="order-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="supplyRequestId">Supply Request</label>
+                <select id="supplyRequestId" required></select>
+              </div>
+              <div class="form-group">
+                <label for="quotationId">Quotation ID</label>
+                <input type="text" id="quotationId" required placeholder="e.g., QUO-2026-001" />
+              </div>
+              <div class="form-group">
+                <label for="agreedAmount">Agreed Amount</label>
+                <input type="number" step="0.01" min="0.01" id="agreedAmount" required placeholder="e.g., 15000.00" />
+              </div>
+            </div>
+
+            <div style="margin-top: 16px;">
+              <button type="submit" class="btn" id="confirm-order-btn">Confirm Order</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>My Orders</h2>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadOrders()">Refresh</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Request ID</th>
+                  <th>Quotation ID</th>
+                  <th>Agreed Amount</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable">
+                <tr><td colspan="6" class="muted">Loading orders...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/farmer/orders.js"></script>
+</body>
+</html>

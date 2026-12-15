@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect - Supply Requests</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo">AgriConnect</div>
+      <div class="sidebar-subtitle">Farmer Portal</div>
+      <a href="/farmer/dashboard.html">Dashboard</a>
+      <a href="/farmer/profile.html">My Profile</a>
+      <a href="/farmer/requests.html" class="active">Supply Requests</a>
+      <a href="/farmer/crops.html">My Crops</a>
+      <a href="/farmer/marketplace.html">Marketplace</a>
+      <a href="/farmer/orders.html">Orders</a>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1>Supply Requests</h1>
+        <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+      </header>
+
+      <main class="page-content">
+        <div id="message" class="message" hidden></div>
+
+        <div class="card">
+          <h2 id="reqFormHeading">Create Supply Request</h2>
+          <form id="request-form">
+            <input type="hidden" id="editRequestId" />
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" required placeholder="e.g., Urea Fertilizer" />
+              </div>
+              <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" step="0.01" min="0.01" id="quantity" required placeholder="e.g., 50" />
+              </div>
+              <div class="form-group">
+                <label for="unit">Unit</label>
+                <input type="text" id="unit" required placeholder="e.g., kg" />
+              </div>
+              <div class="form-group">
+                <label for="preferredDate">Preferred Date</label>
+                <input type="date" id="preferredDate" required />
+              </div>
+              <div class="form-group full">
+                <label for="deliveryLocation">Delivery Location</label>
+                <input type="text" id="deliveryLocation" required placeholder="Farm delivery address" />
+              </div>
+            </div>
+
+            <div class="actions" style="margin-top: 16px;">
+              <button type="submit" class="btn" id="save-request-btn">Save Request</button>
+              <button type="button" class="btn btn-secondary" onclick="resetRequestForm()">Clear</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>My Supply Requests</h2>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadRequests()">Refresh</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Location</th>
+                  <th>Preferred Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTable">
+                <tr><td colspan="7" class="muted">Loading supply requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/farmer/requests.js"></script>
+</body>
+</html>

@@ -59,7 +59,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(x => x.PasswordHash)
                 .IsRequired();
 
-            entity.Property(x => x.Phone)
+            entity.Property(x => x.PhoneNumber)
                 .HasMaxLength(30)
                 .IsRequired();
 

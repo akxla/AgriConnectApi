@@ -6,7 +6,6 @@ using AgriConnectApi.IServices;
 
 namespace AgriConnectApi.Controllers;
 
-
 [ApiController]
 [Route("api/crop-listings")]
 public class CropListingsController : ControllerBase
@@ -35,14 +34,21 @@ public class CropListingsController : ControllerBase
     [Authorize(Roles = "Farmer")]
     public async Task<IActionResult> Mine(CancellationToken ct)
     {
-        // Get the authenticated farmer's ID from the user claims.
-        var farmerId = GetFarmerId();
+        try
+        {
+            // Get the authenticated farmer's ID from the user claims.
+            var farmerId = GetFarmerId();
 
-        // Retrieve crop listings belonging to the current farmer.
-        var result = await _cropListingService.GetMineAsync(farmerId, ct);
+            // Retrieve crop listings belonging to the current farmer.
+            var result = await _cropListingService.GetMineAsync(farmerId, ct);
 
-        // Return the farmer's crop listings.
-        return Ok(result);
+            // Return the farmer's crop listings.
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
     }
 
     [HttpPost]
@@ -51,14 +57,21 @@ public class CropListingsController : ControllerBase
         [FromBody] CreateCropListingDto createDto,
         CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
-        var farmerId = GetFarmerId();
+        try
+        {
+            // Get the authenticated farmer's ID.
+            var farmerId = GetFarmerId();
 
-        // Create a new crop listing using the provided details.
-        var created = await _cropListingService.CreateAsync(farmerId, createDto, ct);
+            // Create a new crop listing using the provided details.
+            var created = await _cropListingService.CreateAsync(farmerId, createDto, ct);
 
-        // Return HTTP 201 Created with the newly created crop listing.
-        return CreatedAtAction(nameof(Browse), new { id = created.Id }, created);
+            // Return HTTP 201 Created with the newly created crop listing.
+            return CreatedAtAction(nameof(Browse), new { id = created.Id }, created);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
     }
 
     [HttpPut("{id:int}")]
@@ -68,22 +81,31 @@ public class CropListingsController : ControllerBase
         [FromBody] UpdateCropListingDto updateDto,
         CancellationToken ct)
     {
-        
-        var farmerId = GetFarmerId();
-
-        // Update the specified crop listing.
-        var updated = await _cropListingService.UpdateAsync(farmerId, id, updateDto, ct);
-
-        
-        if (updated == null)
+        try
         {
-            return NotFound(new
-            {
-                message = "Crop listing not found."
-            });
-        }
+            var farmerId = GetFarmerId();
 
-        return Ok(updated);
+            // Update the specified crop listing.
+            var updated = await _cropListingService.UpdateAsync(farmerId, id, updateDto, ct);
+
+            if (updated == null)
+            {
+                return NotFound(new
+                {
+                    message = "Crop listing not found."
+                });
+            }
+
+            return Ok(updated);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPatch("{id:int}/status")]
@@ -93,50 +115,69 @@ public class CropListingsController : ControllerBase
         [FromBody] UpdateCropListingStatusDto statusDto,
         CancellationToken ct)
     {
-        
-        var farmerId = GetFarmerId();
-
-        // Update the status of the specified crop listing.
-        var updated = await _cropListingService.UpdateStatusAsync(farmerId, id, statusDto, ct);
-
-       
-        if (updated == null)
+        try
         {
-            return NotFound(new
-            {
-                message = "Crop listing not found."
-            });
-        }
+            var farmerId = GetFarmerId();
 
-        return Ok(updated);
+            // Update the status of the specified crop listing.
+            var updated = await _cropListingService.UpdateStatusAsync(farmerId, id, statusDto, ct);
+
+            if (updated == null)
+            {
+                return NotFound(new
+                {
+                    message = "Crop listing not found."
+                });
+            }
+
+            return Ok(updated);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpDelete("{id:int}")]
     [Authorize(Roles = "Farmer")]
     public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
-        // Get the authenticated farmer's ID.
-        var farmerId = GetFarmerId();
-
-        // Del crop listing.
-        var deleted = await _cropListingService.DeleteAsync(farmerId, id, ct);
-
-        
-        if (!deleted)
+        try
         {
-            return NotFound(new
-            {
-                message = "Crop listing not found."
-            });
-        }
+            // Get the authenticated farmer's ID.
+            var farmerId = GetFarmerId();
 
-        // Return HTTP 204 if successful.
-        return NoContent();
+            // Delete crop listing (soft delete).
+            var deleted = await _cropListingService.DeleteAsync(farmerId, id, ct);
+
+            if (!deleted)
+            {
+                return NotFound(new
+                {
+                    message = "Crop listing not found."
+                });
+            }
+
+            // Return HTTP 204 if successful.
+            return NoContent();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     private int GetFarmerId()
     {
-        // Retrieve the farmer ID 
+        // Retrieve the farmer ID
         var raw = User.FindFirstValue(ClaimTypes.NameIdentifier)
                   ?? User.FindFirstValue("sub");
 

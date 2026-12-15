@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
 using AgriConnectApi.DTOs;
 using AuthDtos = AgriConnectApi.DTOs.Auth;
 using AgriConnectApi.IServices;
@@ -20,13 +19,13 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     [AllowAnonymous]
-    public async Task<ActionResult<AuthResponseDto>> Register([FromBody]RegisterDto registerDto)
+    public async Task<ActionResult<AuthResponseDto>> Register([FromBody] RegisterDto registerDto)
     {
         var result = await _authService.RegisterAsync(registerDto);
 
         if (result == null)
         {
-            return BadRequest(new{message = "Registration failed. Email may have already Registered."});
+            return BadRequest(new { message = "Registration failed. Email may have already Registered." });
         }
 
         return Ok(result);
@@ -34,7 +33,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public async Task<ActionResult<AuthResponseDto>> Login([FromBody]LoginDto loginDto)
+    public async Task<ActionResult<AuthResponseDto>> Login([FromBody] LoginDto loginDto)
     {
         var result = await _authService.LoginAsync(loginDto);
 
@@ -62,17 +61,27 @@ public class AuthController : ControllerBase
         [FromBody] AuthDtos.RegisterFarmerDto registerDto,
         CancellationToken ct)
     {
-        var result = await _authService.FarmerRegisterAsync(registerDto, ct);
+        try
+        {
+            var result = await _authService.FarmerRegisterAsync(registerDto, ct);
 
-        if (result == null)
+            if (result == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Registration failed. Email may have already been registered."
+                });
+            }
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
         {
             return BadRequest(new
             {
-                message = "Registration failed. Email may have already been registered."
+                message = ex.Message
             });
         }
-
-        return Ok(result);
     }
 
     [HttpPost("farmer/login")]
@@ -81,16 +90,26 @@ public class AuthController : ControllerBase
         [FromBody] AuthDtos.LoginDto loginDto,
         CancellationToken ct)
     {
-        var result = await _authService.FarmerLoginAsync(loginDto, ct);
+        try
+        {
+            var result = await _authService.FarmerLoginAsync(loginDto, ct);
 
-        if (result == null)
+            if (result == null)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
+            }
+
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException ex)
         {
             return Unauthorized(new
             {
-                message = "Invalid email or password."
+                message = ex.Message
             });
         }
-
-        return Ok(result);
     }
 }

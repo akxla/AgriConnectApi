@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect - Marketplace</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo">AgriConnect</div>
+      <div class="sidebar-subtitle">Farmer Portal</div>
+      <a href="/farmer/dashboard.html">Dashboard</a>
+      <a href="/farmer/profile.html">My Profile</a>
+      <a href="/farmer/requests.html">Supply Requests</a>
+      <a href="/farmer/crops.html">My Crops</a>
+      <a href="/farmer/marketplace.html" class="active">Marketplace</a>
+      <a href="/farmer/orders.html">Orders</a>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1>Crop Marketplace</h1>
+        <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+      </header>
+
+      <main class="page-content">
+        <div id="message" class="message" hidden></div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>Available Crop Listings</h2>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadCrops()">Refresh</button>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="cropSearch" placeholder="Search by crop name or location..." />
+            <button type="button" class="btn" onclick="searchCrops()">Search</button>
+            <button type="button" class="btn btn-secondary" onclick="resetSearch()">Show All</button>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Crop</th>
+                  <th>Farmer</th>
+                  <th>Quantity</th>
+                  <th>Price / Unit</th>
+                  <th>Location</th>
+                  <th>Description</th>
+                </tr>
+              </thead>
+              <tbody id="cropTable">
+                <tr><td colspan="6" class="muted">Loading marketplace listings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/farmer/marketplace.js"></script>
+</body>
+</html>
