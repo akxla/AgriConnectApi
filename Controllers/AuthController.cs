@@ -41,7 +41,7 @@ public class AuthController : ControllerBase
         [FromBody] LoginDto loginDto,
         CancellationToken ct)
     {
-        var result = await _authService.LoginAsync(loginDto, ct);
+        var result = await _authService.LoginFarmerAsync(loginDto, ct);
 
         if (result == null)
         {

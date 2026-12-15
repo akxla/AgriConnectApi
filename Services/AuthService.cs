@@ -59,7 +59,7 @@ public class AuthService : IAuthService
         };
     }
 
-    public async Task<LoginResponseDto> LoginAsync(LoginDto dto, CancellationToken ct)
+    public async Task<LoginResponseDto> LoginFarmerAsync(LoginDto dto, CancellationToken ct)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         var farmer = await _db.Farmers.SingleOrDefaultAsync(x => x.Email == email && x.IsActive, ct);
