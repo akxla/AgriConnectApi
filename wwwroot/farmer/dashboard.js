@@ -1,40 +1,56 @@
-window.onload = function () {
-  const user = getCurrentUser();
-  if (!getToken() || !user || user.role !== "Farmer") {
-    window.location.href = "/index.html";
-    return;
+document.addEventListener("DOMContentLoaded", () => {
+  const user = requireFarmer();
+  if (!user) return;
+
+  if (user.fullName) {
+    document.getElementById("welcome").textContent = "Welcome, " + user.fullName;
   }
 
   loadProfile();
   loadSummary();
-};
+});
 
 async function loadProfile() {
   try {
     const p = await sendRequest("/farmers/me", "GET");
-    document.getElementById("profileBox").innerHTML = `
-      <p><strong>Name:</strong> ${p.fullName}</p>
-      <p><strong>Email:</strong> ${p.email}</p>
-      <p><strong>Phone:</strong> ${p.phoneNumber}</p>
-      <p><strong>District:</strong> ${p.district}</p>
-      <p><strong>Address:</strong> ${p.address}</p>
-    `;
+
+    document.getElementById("welcome").textContent = "Welcome, " + p.fullName;
+    document.getElementById("farmer-subtitle").textContent =
+      [p.district, p.phoneNumber, p.email].filter(Boolean).join(" | ");
+
+    const box = document.getElementById("profileBox");
+    box.innerHTML = "";
+
+    const fields = [
+      ["Full Name", p.fullName],
+      ["Email", p.email],
+      ["Phone Number", p.phoneNumber],
+      ["District", p.district],
+      ["Address", p.address]
+    ];
+
+    fields.forEach(([label, value]) => {
+      const item = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      item.appendChild(strong);
+      item.appendChild(document.createTextNode(value || "N/A"));
+      box.appendChild(item);
+    });
   } catch (err) {
-    showAlert(err.message, true);
+    showMessage(err.message, true);
   }
 }
 
 async function loadSummary() {
   try {
     const s = await sendRequest("/dashboard", "GET");
-    document.getElementById("summaryBox").innerHTML = `
-      <p>Total Supply Requests: <strong>${s.totalSupplyRequests}</strong></p>
-      <p>Pending Supply Requests: <strong>${s.pendingSupplyRequests}</strong></p>
-      <p>Active Crop Listings: <strong>${s.activeCropListings}</strong></p>
-      <p>Total Orders: <strong>${s.totalOrders}</strong></p>
-      <p>Delivered Orders: <strong>${s.deliveredOrders}</strong></p>
-    `;
+    document.getElementById("total-requests").textContent = s.totalSupplyRequests ?? 0;
+    document.getElementById("pending-requests").textContent = s.pendingSupplyRequests ?? 0;
+    document.getElementById("active-crops").textContent = s.activeCropListings ?? 0;
+    document.getElementById("total-orders").textContent = s.totalOrders ?? 0;
+    document.getElementById("delivered-orders").textContent = s.deliveredOrders ?? 0;
   } catch (err) {
-    showAlert(err.message, true);
+    showMessage(err.message, true);
   }
 }

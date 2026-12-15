@@ -4,7 +4,7 @@ namespace AgriConnectApi.DTOs.Auth;
 public class RegisterFarmerDto
 {
     [Required] 
-    [StringLength(60)] 
+    [StringLength(120)] 
     public string FullName { get; set; } = string.Empty;
 
     [Required] 

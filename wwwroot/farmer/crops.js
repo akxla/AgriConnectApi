@@ -1,25 +1,36 @@
-window.onload = function () {
-  const user = getCurrentUser();
-  if (!getToken() || !user || user.role !== "Farmer") {
-    window.location.href = "/index.html";
-    return;
-  }
+let myCropsList = [];
 
+document.addEventListener("DOMContentLoaded", () => {
+  const user = requireFarmer();
+  if (!user) return;
+
+  document.getElementById("crop-form").addEventListener("submit", handleSaveCrop);
   loadMyCrops();
-};
+});
+
+function getCropTagClass(status) {
+  const s = (status || "").toLowerCase();
+  if (s === "sold" || s === "unavailable") return "tag inactive";
+  return "tag";
+}
 
 async function loadMyCrops() {
   try {
-    const list = await sendRequest("/crop-listings/mine", "GET");
-    renderMyCrops(list || []);
+    myCropsList = (await sendRequest("/crop-listings/mine", "GET")) || [];
+    renderMyCrops(myCropsList);
   } catch (err) {
-    showAlert(err.message, true);
+    showMessage(err.message, true);
   }
 }
 
 function renderMyCrops(list) {
   const tbody = document.getElementById("myCropsTable");
   tbody.innerHTML = "";
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="muted">No crop listings published yet.</td></tr>`;
+    return;
+  }
 
   for (const c of list) {
     const isSold = c.status === "Sold";
@@ -29,25 +40,36 @@ function renderMyCrops(list) {
       <td>${c.quantity} ${c.unit}</td>
       <td>${c.pricePerUnit}</td>
       <td>${c.location}</td>
-      <td>${c.status}</td>
+      <td><span class="${getCropTagClass(c.status)}">${c.status}</span></td>
       <td>
-        <select id="crop-status-${c.id}">
-          <option value="Available" ${c.status === "Available" ? "selected" : ""}>Available</option>
-          <option value="Sold" ${c.status === "Sold" ? "selected" : ""}>Sold</option>
-          <option value="Unavailable" ${c.status === "Unavailable" ? "selected" : ""}>Unavailable</option>
-        </select>
-        <button onclick="updateCropStatus(${c.id})">Update</button>
+        <div class="actions">
+          <select id="crop-status-${c.id}">
+            <option value="Available" ${c.status === "Available" ? "selected" : ""}>Available</option>
+            <option value="Sold" ${c.status === "Sold" ? "selected" : ""}>Sold</option>
+            <option value="Unavailable" ${c.status === "Unavailable" ? "selected" : ""}>Unavailable</option>
+          </select>
+          <button type="button" class="btn btn-sm" onclick="updateCropStatus(${c.id})">Update</button>
+        </div>
       </td>
       <td>
-        ${!isSold ? `<button onclick='startEditCrop(${JSON.stringify(c)})'>Edit</button>` : ""}
-        ${!isSold ? `<button class="danger" onclick="deleteCrop(${c.id})">Remove</button>` : "-"}
+        ${
+          !isSold
+            ? `<div class="actions">
+                 <button type="button" class="btn btn-secondary btn-sm" onclick="startEditCrop(${c.id})">Edit</button>
+                 <button type="button" class="btn btn-danger btn-sm" onclick="deleteCrop(${c.id})">Remove</button>
+               </div>`
+            : "-"
+        }
       </td>
     `;
     tbody.appendChild(row);
   }
 }
 
-function startEditCrop(c) {
+function startEditCrop(id) {
+  const c = myCropsList.find(item => item.id === id);
+  if (!c) return;
+
   document.getElementById("cropFormHeading").textContent = "Edit Crop Listing #" + c.id;
   document.getElementById("editCropId").value = c.id;
   document.getElementById("cropName").value = c.cropName;
@@ -56,20 +78,20 @@ function startEditCrop(c) {
   document.getElementById("cropPrice").value = c.pricePerUnit;
   document.getElementById("cropLocation").value = c.location;
   document.getElementById("cropDesc").value = c.description || "";
+  document.getElementById("save-crop-btn").textContent = "Update Listing";
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function resetCropForm() {
+  document.getElementById("crop-form").reset();
   document.getElementById("cropFormHeading").textContent = "Publish Crop Listing";
   document.getElementById("editCropId").value = "";
-  document.getElementById("cropName").value = "";
-  document.getElementById("cropQty").value = "";
-  document.getElementById("cropUnit").value = "";
-  document.getElementById("cropPrice").value = "";
-  document.getElementById("cropLocation").value = "";
-  document.getElementById("cropDesc").value = "";
+  document.getElementById("save-crop-btn").textContent = "Save Listing";
 }
 
-async function saveCrop() {
+async function handleSaveCrop(event) {
+  event.preventDefault();
+
   const editId = document.getElementById("editCropId").value;
   const dto = {
     cropName: document.getElementById("cropName").value.trim(),
@@ -83,15 +105,15 @@ async function saveCrop() {
   try {
     if (editId) {
       await sendRequest("/crop-listings/" + editId, "PUT", dto);
-      showAlert("Crop listing updated.");
+      showMessage("Crop listing updated.");
     } else {
       await sendRequest("/crop-listings", "POST", dto);
-      showAlert("Crop listing published.");
+      showMessage("Crop listing published.");
     }
     resetCropForm();
     loadMyCrops();
   } catch (err) {
-    showAlert(err.message, true);
+    showMessage(err.message, true);
   }
 }
 
@@ -99,19 +121,19 @@ async function updateCropStatus(id) {
   const status = document.getElementById("crop-status-" + id).value;
   try {
     await sendRequest("/crop-listings/" + id + "/status", "PATCH", { status });
-    showAlert("Crop status updated.");
+    showMessage("Crop status updated.");
     loadMyCrops();
   } catch (err) {
-    showAlert(err.message, true);
+    showMessage(err.message, true);
   }
 }
 
 async function deleteCrop(id) {
   try {
     await sendRequest("/crop-listings/" + id, "DELETE");
-    showAlert("Crop listing marked unavailable.");
+    showMessage("Crop listing marked unavailable.");
     loadMyCrops();
   } catch (err) {
-    showAlert(err.message, true);
+    showMessage(err.message, true);
   }
 }

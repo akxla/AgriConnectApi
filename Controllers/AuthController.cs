@@ -22,17 +22,27 @@ public class AuthController : ControllerBase
         [FromBody] RegisterFarmerDto registerDto,
         CancellationToken ct)
     {
-        var result = await _authService.RegisterAsync(registerDto, ct);
+        try
+        {
+            var result = await _authService.RegisterAsync(registerDto, ct);
 
-        if (result == null)
+            if (result == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Registration failed. Email may have already been registered."
+                });
+            }
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
         {
             return BadRequest(new
             {
-                message = "Registration failed. Email may have already been registered."
+                message = ex.Message
             });
         }
-
-        return Ok(result);
     }
 
     [HttpPost("login")]
@@ -41,16 +51,26 @@ public class AuthController : ControllerBase
         [FromBody] LoginDto loginDto,
         CancellationToken ct)
     {
-        var result = await _authService.LoginAsync(loginDto, ct);
+        try
+        {
+            var result = await _authService.LoginAsync(loginDto, ct);
 
-        if (result == null)
+            if (result == null)
+            {
+                return Unauthorized(new
+                {
+                    message = "Invalid email or password."
+                });
+            }
+
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException ex)
         {
             return Unauthorized(new
             {
-                message = "Invalid email or password."
+                message = ex.Message
             });
         }
-
-        return Ok(result);
     }
 }

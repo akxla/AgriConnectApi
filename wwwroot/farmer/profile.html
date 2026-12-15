@@ -1,43 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AgriConnect - My Profile</title>
-  <link rel="stylesheet" href="/css/site.css" />
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <nav>
-    <strong>Farmer</strong>
-    <a href="/farmer/dashboard.html">Dashboard</a>
-    <a href="/farmer/profile.html">My Profile</a>
-    <a href="/farmer/requests.html">Supply Requests</a>
-    <a href="/farmer/crops.html">My Crops</a>
-    <a href="/farmer/marketplace.html">Marketplace</a>
-    <a href="/farmer/orders.html">Orders</a>
-    <a href="#" onclick="logout()">Logout</a>
-  </nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo">AgriConnect</div>
+      <div class="sidebar-subtitle">Farmer Portal</div>
+      <a href="/farmer/dashboard.html">Dashboard</a>
+      <a href="/farmer/profile.html" class="active">My Profile</a>
+      <a href="/farmer/requests.html">Supply Requests</a>
+      <a href="/farmer/crops.html">My Crops</a>
+      <a href="/farmer/marketplace.html">Marketplace</a>
+      <a href="/farmer/orders.html">Orders</a>
+    </aside>
 
-  <div class="container">
-    <div id="alertBox" class="alert" style="display:none;"></div>
+    <div class="main-area">
+      <header class="topbar">
+        <h1>My Profile</h1>
+        <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+      </header>
 
-    <div class="section">
-      <h2>Update Profile</h2>
-      <div>
-        <label>Full Name</label><br />
-        <input type="text" id="fullName" />
-      </div>
-      <div>
-        <label>Phone Number</label><br />
-        <input type="text" id="phoneNumber" />
-      </div>
-      <div>
-        <label>Address</label><br />
-        <input type="text" id="address" />
-      </div>
-      <div>
-        <label>District</label><br />
-        <input type="text" id="district" />
-      </div>
-      <button onclick="saveProfile()">Save Changes</button>
+      <main class="page-content">
+        <div id="message" class="message" hidden></div>
+
+        <div class="card">
+          <h2>Farmer Information</h2>
+          <div class="profile-grid" style="margin-bottom: 18px;">
+            <p><strong>Farmer ID:</strong> <span id="farmer-id">N/A</span></p>
+            <p><strong>Email:</strong> <span id="farmer-email">N/A</span></p>
+          </div>
+
+          <form id="profile-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" required />
+              </div>
+              <div class="form-group">
+                <label for="phoneNumber">Phone Number</label>
+                <input type="text" id="phoneNumber" required />
+              </div>
+              <div class="form-group">
+                <label for="district">District</label>
+                <input type="text" id="district" required />
+              </div>
+              <div class="form-group full">
+                <label for="address">Address</label>
+                <input type="text" id="address" required />
+              </div>
+            </div>
+
+            <div style="margin-top: 18px;">
+              <button type="submit" class="btn" id="save-profile">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </main>
     </div>
   </div>
 

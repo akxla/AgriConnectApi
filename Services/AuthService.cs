@@ -24,7 +24,7 @@ public class AuthService : IAuthService
         _hasher = hasher;
     }
 
-    public async Task<RegisteredResponseDto> FarmerRegister(RegisterFarmerDto dto, CancellationToken ct)
+    public async Task<RegisteredResponseDto> RegisterAsync(RegisterFarmerDto dto, CancellationToken ct)
     {
         var email = dto.Email.Trim().ToLowerInvariant();
         if (await _db.Farmers.AnyAsync(x => x.Email == email, ct))

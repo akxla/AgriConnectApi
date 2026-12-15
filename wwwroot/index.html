@@ -1,31 +1,32 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>AgriConnect - Login</title>
-  <link rel="stylesheet" href="/css/site.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect - Farmer Login</title>
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <nav>
-    <strong>AgriConnect</strong>
-    <a href="/index.html">Login</a>
-    <a href="/register.html">Register</a>
-  </nav>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-brand">AgriConnect</div>
+      <p class="auth-subtitle">Farmer Portal — Sign in to your account</p>
 
-  <div class="container">
-    <div id="alertBox" class="alert" style="display:none;"></div>
+      <div id="message" class="message" hidden></div>
 
-    <div class="section">
-      <h2>Login</h2>
-      <div>
-        <label>Email</label><br />
-        <input type="email" id="loginEmail" />
-      </div>
-      <div>
-        <label>Password</label><br />
-        <input type="password" id="loginPassword" />
-      </div>
-      <button onclick="loginUser()">Log in</button>
-      <p>No account? <a href="/register.html">Register here</a></p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="farmer@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter your password" />
+        </div>
+        <button type="submit" class="btn" id="login-btn" style="width: 100%;">Log in</button>
+      </form>
+
+      <p class="auth-footer">No account? <a href="/register.html">Register as a Farmer</a></p>
     </div>
   </div>
 

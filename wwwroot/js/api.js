@@ -20,17 +20,22 @@ function logout() {
   window.location.href = "/index.html";
 }
 
-function redirectByRole(role) {
-  if (role === "Supplier") window.location.href = "/supplier/inventory.html";
-  else if (role === "Farmer") window.location.href = "/farmer/dashboard.html";
-  else if (role === "Agricultural_Officer") window.location.href = "/officer/dashboard.html";
-  else if (role === "Admin") window.location.href = "/admin/dashboard.html";
+function requireFarmer() {
+  const user = getCurrentUser();
+  if (!getToken() || !user || user.role !== "Farmer") {
+    window.location.href = "/index.html";
+    return null;
+  }
+  return user;
 }
 
 async function sendRequest(url, method = "GET", data = null) {
-  const headers = { "Content-Type": "application/json" };
-  const token = getToken();
+  const headers = {
+    Accept: "application/json",
+    "Content-Type": "application/json"
+  };
 
+  const token = getToken();
   if (token) {
     headers["Authorization"] = "Bearer " + token;
   }
@@ -44,21 +49,34 @@ async function sendRequest(url, method = "GET", data = null) {
   if (response.status === 204) return null;
 
   const text = await response.text();
-  const result = text ? JSON.parse(text) : {};
+  let result = {};
+  try {
+    result = text ? JSON.parse(text) : {};
+  } catch {
+    result = { message: text };
+  }
 
   if (!response.ok) {
-    if (response.status === 401) {
-      throw new Error("Unauthorized. Please log in again.");
+    let validationMsg = "";
+    if (result.errors) {
+      const firstKey = Object.keys(result.errors)[0];
+      if (firstKey && result.errors[firstKey].length > 0) {
+        validationMsg = result.errors[firstKey][0];
+      }
     }
-    throw new Error(result.message || result.detail || result.title || "Request failed.");
+
+    throw new Error(
+      result.message || validationMsg || result.detail || result.title || "Request failed."
+    );
   }
 
   return result;
 }
 
-function showAlert(message, isError = false) {
-  const box = document.getElementById("alertBox");
+function showMessage(message, isError = false) {
+  const box = document.getElementById("message");
+  if (!box) return;
   box.textContent = message;
-  box.className = isError ? "alert error" : "alert";
-  box.style.display = "block";
+  box.className = isError ? "message error" : "message";
+  box.hidden = false;
 }

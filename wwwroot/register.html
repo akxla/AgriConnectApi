@@ -1,47 +1,53 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>AgriConnect - Register</title>
-  <link rel="stylesheet" href="/css/site.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect - Farmer Registration</title>
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <nav>
-    <strong>AgriConnect</strong>
-    <a href="/index.html">Login</a>
-    <a href="/register.html">Register</a>
-  </nav>
+  <div class="auth-wrapper">
+    <div class="auth-card wide">
+      <div class="auth-brand">AgriConnect</div>
+      <p class="auth-subtitle">Create a new Farmer account</p>
 
-  <div class="container">
-    <div id="alertBox" class="alert" style="display:none;"></div>
+      <div id="message" class="message" hidden></div>
 
-    <div class="section">
-      <h2>Farmer Registration</h2>
-      <div>
-        <label>Full Name</label><br />
-        <input type="text" id="fullName" />
-      </div>
-      <div>
-        <label>Email</label><br />
-        <input type="email" id="email" />
-      </div>
-      <div>
-        <label>Phone Number</label><br />
-        <input type="text" id="phoneNumber" />
-      </div>
-      <div>
-        <label>Address</label><br />
-        <input type="text" id="address" />
-      </div>
-      <div>
-        <label>District</label><br />
-        <input type="text" id="district" />
-      </div>
-      <div>
-        <label>Password</label><br />
-        <input type="password" id="password" />
-      </div>
-      <button onclick="registerUser()">Register</button>
-      <p>Already registered? <a href="/index.html">Log in</a></p>
+      <form id="register-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" required placeholder="e.g., Kamal Perera" />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required placeholder="farmer@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="phoneNumber">Phone Number</label>
+            <input type="text" id="phoneNumber" required placeholder="0771234567" />
+          </div>
+          <div class="form-group">
+            <label for="district">District</label>
+            <input type="text" id="district" required placeholder="e.g., Kurunegala" />
+          </div>
+          <div class="form-group full">
+            <label for="address">Address</label>
+            <input type="text" id="address" required placeholder="Street / Village address" />
+          </div>
+          <div class="form-group full">
+            <label for="password">Password</label>
+            <input type="password" id="password" required placeholder="Create a password" />
+          </div>
+        </div>
+
+        <div style="margin-top: 18px;">
+          <button type="submit" class="btn" id="register-btn" style="width: 100%;">Register</button>
+        </div>
+      </form>
+
+      <p class="auth-footer">Already registered? <a href="/index.html">Log in</a></p>
     </div>
   </div>
 

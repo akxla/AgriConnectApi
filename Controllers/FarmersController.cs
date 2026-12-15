@@ -6,7 +6,6 @@ using AgriConnectApi.IServices;
 
 namespace AgriConnectApi.Controllers;
 
-
 [ApiController]
 [Route("api/farmers")]
 [Authorize(Roles = "Farmer")]
@@ -24,22 +23,28 @@ public class FarmersController : ControllerBase
     [HttpGet("me")]
     public async Task<ActionResult<FarmerResponseDto>> Me(CancellationToken ct)
     {
-        // Get the farmer ID from the authenticated user's
-        var farmerId = GetFarmerId();
-
-        // Retrieve using the farmer ID.
-        var farmer = await _farmerService.GetAsync(farmerId, ct);
-
-        
-        if (farmer == null)
+        try
         {
-            return NotFound(new
-            {
-                message = "Farmer not found."
-            });
-        }
+            // Get the farmer ID from the authenticated user's claims.
+            var farmerId = GetFarmerId();
 
-        return Ok(farmer);
+            // Retrieve using the farmer ID.
+            var farmer = await _farmerService.GetAsync(farmerId, ct);
+
+            if (farmer == null)
+            {
+                return NotFound(new
+                {
+                    message = "Farmer not found."
+                });
+            }
+
+            return Ok(farmer);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
     }
 
     [HttpPut("me")]
@@ -47,22 +52,27 @@ public class FarmersController : ControllerBase
         [FromBody] UpdateFarmerDto updateDto,
         CancellationToken ct)
     {
-       
-        var farmerId = GetFarmerId();
-
-        // Update profile
-        var updated = await _farmerService.UpdateAsync(farmerId, updateDto, ct);
-
-
-        if (updated == null)
+        try
         {
-            return NotFound(new
-            {
-                message = "Farmer not found."
-            });
-        }
+            var farmerId = GetFarmerId();
 
-        return Ok(updated);
+            // Update profile
+            var updated = await _farmerService.UpdateAsync(farmerId, updateDto, ct);
+
+            if (updated == null)
+            {
+                return NotFound(new
+                {
+                    message = "Farmer not found."
+                });
+            }
+
+            return Ok(updated);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
+        }
     }
 
     private int GetFarmerId()

@@ -1,32 +1,71 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AgriConnect - Farmer Dashboard</title>
-  <link rel="stylesheet" href="/css/site.css" />
+  <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <nav>
-    <strong>Farmer</strong>
-    <a href="/farmer/dashboard.html">Dashboard</a>
-    <a href="/farmer/profile.html">My Profile</a>
-    <a href="/farmer/requests.html">Supply Requests</a>
-    <a href="/farmer/crops.html">My Crops</a>
-    <a href="/farmer/marketplace.html">Marketplace</a>
-    <a href="/farmer/orders.html">Orders</a>
-    <a href="#" onclick="logout()">Logout</a>
-  </nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo">AgriConnect</div>
+      <div class="sidebar-subtitle">Farmer Portal</div>
+      <a href="/farmer/dashboard.html" class="active">Dashboard</a>
+      <a href="/farmer/profile.html">My Profile</a>
+      <a href="/farmer/requests.html">Supply Requests</a>
+      <a href="/farmer/crops.html">My Crops</a>
+      <a href="/farmer/marketplace.html">Marketplace</a>
+      <a href="/farmer/orders.html">Orders</a>
+    </aside>
 
-  <div class="container">
-    <div id="alertBox" class="alert" style="display:none;"></div>
+    <div class="main-area">
+      <header class="topbar">
+        <h1>Farmer Dashboard</h1>
+        <button type="button" class="btn btn-secondary" onclick="logout()">Logout</button>
+      </header>
 
-    <div class="section">
-      <h2>Farmer Profile</h2>
-      <div id="profileBox"></div>
-    </div>
+      <main class="page-content">
+        <div id="message" class="message" hidden></div>
 
-    <div class="section">
-      <h2>Dashboard Summary</h2>
-      <div id="summaryBox"></div>
+        <div class="card">
+          <h2 id="welcome">Welcome, Farmer</h2>
+          <p id="farmer-subtitle" class="muted">Loading farmer information...</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Supply Requests</h3>
+            <p id="total-requests">—</p>
+          </div>
+          <div class="stat-card">
+            <h3>Pending Requests</h3>
+            <p id="pending-requests">—</p>
+          </div>
+          <div class="stat-card">
+            <h3>Active Crop Listings</h3>
+            <p id="active-crops">—</p>
+          </div>
+          <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p id="total-orders">—</p>
+          </div>
+          <div class="stat-card">
+            <h3>Delivered Orders</h3>
+            <p id="delivered-orders">—</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-heading">
+            <h2>Farmer Profile</h2>
+            <a href="/farmer/profile.html" class="btn btn-secondary btn-sm">Edit Profile</a>
+          </div>
+          <div id="profileBox" class="profile-grid">
+            <p class="muted">Loading profile details...</p>
+          </div>
+        </div>
+      </main>
     </div>
   </div>
 

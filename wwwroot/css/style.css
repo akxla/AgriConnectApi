@@ -1,0 +1,408 @@
+/* AgriConnect Farmer Portal — Based on Teammate Frontend Styles */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f5f7f5;
+  color: #26332b;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Main App Layout (Sidebar + Topbar + Content) */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 235px;
+  flex-shrink: 0;
+  background-color: #20653b;
+  color: white;
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  margin: 10px 8px 6px;
+}
+
+.sidebar-subtitle {
+  font-size: 13px;
+  color: #c9e7d5;
+  margin: 0 8px 26px;
+}
+
+.sidebar a {
+  display: block;
+  color: white;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background-color: #348653;
+}
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  background-color: white;
+  padding: 18px 30px;
+  border-bottom: 1px solid #e1e6e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.page-content {
+  padding: 25px 30px;
+}
+
+/* Cards & Sections */
+.card {
+  background-color: white;
+  border: 1px solid #e0e6e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.card h2 {
+  font-size: 18px;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  margin: 0;
+}
+
+/* Dashboard Stat Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background-color: white;
+  padding: 20px;
+  border: 1px solid #e0e6e0;
+  border-left: 4px solid #247446;
+  border-radius: 7px;
+}
+
+.stat-card h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: normal;
+  color: #607066;
+}
+
+.stat-card p {
+  margin: 0;
+  font-size: 28px;
+  font-weight: bold;
+  color: #20653b;
+}
+
+/* Buttons */
+.btn {
+  background-color: #247446;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 16px;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: #195b35;
+}
+
+.btn-secondary {
+  background-color: #e8efe9;
+  color: #245c38;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #d8e4da;
+}
+
+.btn-danger {
+  background-color: #b64040;
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #962f2f;
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+
+/* Forms */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-grid .form-group {
+  margin-bottom: 0;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cdd7ce;
+  border-radius: 5px;
+  background-color: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #247446;
+}
+
+/* Tables & Status Tags */
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e1e6e1;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background-color: #f0f5f0;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.actions select {
+  padding: 6px 8px;
+  border: 1px solid #cdd7ce;
+  border-radius: 5px;
+  background: white;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.toolbar input {
+  flex: 1;
+  max-width: 340px;
+  padding: 10px;
+  border: 1px solid #cdd7ce;
+  border-radius: 5px;
+}
+
+.tag {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 4px 10px;
+  background: #e1f2e7;
+  color: #176b42;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.tag.warning {
+  background: #fef5e7;
+  color: #9a5b13;
+}
+
+.tag.inactive {
+  background: #fce6e6;
+  color: #a32525;
+}
+
+/* Status Messages */
+.message {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background-color: #e8f2ea;
+  border-left: 4px solid #247446;
+  border-radius: 5px;
+  color: #245c38;
+}
+
+.message.error {
+  background-color: #fdeaea;
+  border-left-color: #b64040;
+  color: #9b2929;
+}
+
+.muted {
+  color: #68756c;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.profile-grid p {
+  margin: 0;
+}
+
+/* Auth Pages (Login & Register) */
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: white;
+  border: 1px solid #e0e6e0;
+  border-top: 5px solid #20653b;
+  border-radius: 8px;
+  padding: 28px;
+}
+
+.auth-card.wide {
+  max-width: 620px;
+}
+
+.auth-brand {
+  font-size: 24px;
+  font-weight: bold;
+  color: #20653b;
+  margin: 0 0 4px;
+}
+
+.auth-subtitle {
+  color: #68756c;
+  margin: 0 0 20px;
+  font-size: 14px;
+}
+
+.auth-footer {
+  margin-top: 16px;
+  font-size: 14px;
+  color: #68756c;
+}
+
+.auth-footer a {
+  color: #247446;
+  font-weight: bold;
+}
+
+/* Responsive Layout */
+@media (max-width: 750px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .sidebar a {
+    display: inline-block;
+  }
+
+  .topbar,
+  .page-content {
+    padding: 18px;
+  }
+
+  .form-grid,
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
