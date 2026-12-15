@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Region Scope - Supplier</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>Supplier</strong>
+    <a href="/supplier/dashboard.html">Dashboard</a>
+    <a href="/supplier/regions.html">Region Scope</a>
+    <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+    <a href="/supplier/inventory.html">Inventory</a>
+    <a href="/supplier/marketplace.html">Marketplace</a>
+    <a href="/supplier/orders.html">Orders</a>
+    <button onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <!-- My Scoped Regions -->
+    <div class="section">
+      <h2>My Region Scopes</h2>
+      <input type="text" id="myScopeSearch" placeholder="Search my regions..." />
+      <button onclick="searchMyScopes()">Search</button>
+      <button onclick="loadMyScopes()">Show All</button>
+
+      <table>
+        <thead>
+          <tr><th>Region</th><th>Action</th></tr>
+        </thead>
+        <tbody id="myScopesTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Add Existing Region to My Scope -->
+    <div class="section">
+      <h2>All System Regions</h2>
+      <input type="text" id="allRegionSearch" placeholder="Search all regions..." />
+      <button onclick="searchAllRegions()">Search</button>
+      <button onclick="loadAllRegions()">Show All</button>
+
+      <table>
+        <thead>
+          <tr><th>Region</th><th>Action</th></tr>
+        </thead>
+        <tbody id="allRegionsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Create New Region in System -->
+    <div class="section">
+      <h2>Add New Region to System</h2>
+      <input type="text" id="newRegionName" placeholder="e.g. Galle" />
+      <button onclick="createRegion()">Create Region</button>
+    </div>
+
+    <!-- Check if Delivery Address Matches Scope -->
+    <div class="section">
+      <h2>Check Address Scope</h2>
+      <input type="text" id="checkAddressInput" placeholder="e.g. Ambalangoda, Galle" />
+      <button onclick="checkAddressInScope()">Check</button>
+      <p id="addressMatchResult"></p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/supplier/regions.js"></script>
+</body>
+</html>

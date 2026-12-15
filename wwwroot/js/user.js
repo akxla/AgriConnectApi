@@ -1,28 +1,17 @@
-const userIdInput = document.getElementById("userIdInput");
-const loadUserBtn = document.getElementById("loadUserBtn");
-const resultEl = document.getElementById("result");
+async function getUserById() {
+  const userId = document.getElementById("lookupId").value;
+  if (!userId) return;
 
-async function fetchUserById(userId) {
   try {
-    const res = await authFetch(`${AUTH_API_URL}/user/${encodeURIComponent(userId)}`);
-    const data = await res.json();
-
-    if (!res.ok) {
-      resultEl.textContent = `HTTP ${res.status}:\n${JSON.stringify(data, null, 2)}`;
-      return;
-    }
-
-    resultEl.textContent = JSON.stringify(data, null, 2);
+    const u = await sendRequest("/auth/user/" + userId, "GET");
+    document.getElementById("userDetails").innerHTML = `
+      <p><strong>User ID:</strong> ${u.userId}</p>
+      <p><strong>Name:</strong> ${u.firstName} ${u.lastName}</p>
+      <p><strong>Email:</strong> ${u.email}</p>
+      <p><strong>Role:</strong> ${u.role}</p>
+      <p><strong>Created At:</strong> ${u.createdAt}</p>
+    `;
   } catch (err) {
-    resultEl.textContent = err.message;
+    showAlert(err.message, true);
   }
 }
-
-loadUserBtn.addEventListener("click", () => {
-  const id = userIdInput.value.trim();
-  if (!id) {
-    resultEl.textContent = "Please enter a numeric User ID.";
-    return;
-  }
-  fetchUserById(id);
-});

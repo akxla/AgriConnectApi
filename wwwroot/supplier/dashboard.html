@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Supplier Dashboard</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>Supplier</strong>
+    <a href="/supplier/dashboard.html">Dashboard</a>
+    <a href="/supplier/regions.html">Region Scope</a>
+    <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+    <a href="/supplier/inventory.html">Inventory</a>
+    <a href="/supplier/marketplace.html">Marketplace</a>
+    <a href="/supplier/orders.html">Orders</a>
+    <button onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <div class="section">
+      <h2>Supplier Profile</h2>
+      <div id="profileBox"></div>
+    </div>
+
+    <div class="section">
+      <h2>Dashboard Summary</h2>
+      <div id="summaryBox"></div>
+    </div>
+
+    <div class="section">
+      <h2>Notifications</h2>
+      <div id="notificationsBox"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/supplier/dashboard.js"></script>
+</body>
+</html>

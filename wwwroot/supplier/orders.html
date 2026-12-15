@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Orders &amp; Delivery - Supplier</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>Supplier</strong>
+    <a href="/supplier/dashboard.html">Dashboard</a>
+    <a href="/supplier/regions.html">Region Scope</a>
+    <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+    <a href="/supplier/inventory.html">Inventory</a>
+    <a href="/supplier/marketplace.html">Marketplace</a>
+    <a href="/supplier/orders.html">Orders</a>
+    <button onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <div class="section">
+      <h2>My Orders</h2>
+      <label>Filter by Status:</label>
+      <select id="orderStatusFilter" onchange="loadOrders()">
+        <option value="">All</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="In Transit">In Transit</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Completed">Completed</option>
+      </select>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Update Delivery Status</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/supplier/orders.js"></script>
+</body>
+</html>

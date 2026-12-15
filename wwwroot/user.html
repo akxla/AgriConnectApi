@@ -2,20 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>User Lookup</title>
+  <title>User Profile Lookup - AgriConnect</title>
+  <link rel="stylesheet" href="/css/site.css" />
 </head>
 <body>
-  <div id="navbar"></div>
+  <nav>
+    <strong>AgriConnect</strong>
+    <a href="/index.html">Login</a>
+    <a href="/register.html">Register</a>
+    <a href="/user.html">Get User by ID</a>
+  </nav>
 
-  <h1>User Lookup (/api/auth/user/{userId})</h1>
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
 
-  <label>User ID: <input type="number" id="userIdInput" placeholder="e.g. 1" /></label>
-  <button type="button" id="loadUserBtn">Get User</button>
+    <div class="section">
+      <h2>Get User by ID</h2>
+      <label>User ID</label><br />
+      <input type="number" id="lookupId" /><br />
+      <button onclick="getUserById()">Get User</button>
 
-  <pre id="result"></pre>
+      <div id="userDetails" style="margin-top:14px;"></div>
+    </div>
+  </div>
 
-  <script src="js/auth.js"></script>
-  <script src="js/nav.js"></script>
-  <script src="js/user.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/user.js"></script>
 </body>
 </html>

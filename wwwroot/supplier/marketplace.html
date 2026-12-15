@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Crop Marketplace - Supplier</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>Supplier</strong>
+    <a href="/supplier/dashboard.html">Dashboard</a>
+    <a href="/supplier/regions.html">Region Scope</a>
+    <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+    <a href="/supplier/inventory.html">Inventory</a>
+    <a href="/supplier/marketplace.html">Marketplace</a>
+    <a href="/supplier/orders.html">Orders</a>
+    <button onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <div class="section">
+      <h2>Available Crop Listings</h2>
+      <input type="text" id="cropSearch" placeholder="Search crop, location, or description..." />
+      <button onclick="searchCrops()">Search</button>
+      <button onclick="loadCrops()">Show All</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Quantity</th>
+            <th>Price / Unit</th>
+            <th>Location</th>
+            <th>Description</th>
+            <th>Farmer Phone</th>
+          </tr>
+        </thead>
+        <tbody id="cropTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/supplier/marketplace.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Supply Requests &amp; Quotations</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>Supplier</strong>
+    <a href="/supplier/dashboard.html">Dashboard</a>
+    <a href="/supplier/regions.html">Region Scope</a>
+    <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+    <a href="/supplier/inventory.html">Inventory</a>
+    <a href="/supplier/marketplace.html">Marketplace</a>
+    <a href="/supplier/orders.html">Orders</a>
+    <button onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <!-- Scoped Supply Requests -->
+    <div class="section">
+      <h2>Available Supply Requests (In Scope)</h2>
+      <input type="text" id="reqSearch" placeholder="Search item name..." />
+      <button onclick="searchRequests()">Search</button>
+      <button onclick="loadRequests()">Show All</button>
+
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Qty</th><th>Location</th><th>Preferred Date</th><th>Action</th></tr>
+        </thead>
+        <tbody id="requestsTable"></tbody>
+      </table>
+    </div>
+
+    <!-- Create / Edit Quotation -->
+    <div class="section">
+      <h2 id="quoteFormHeading">Make a Quotation</h2>
+      <p id="selectedReqLabel">Selected Request: None (click Select on a request above)</p>
+      <input type="hidden" id="editQuotationId" />
+      <input type="hidden" id="selectedRequestId" />
+
+      <label>Select Inventory Product</label><br />
+      <select id="quoteProductId"></select><br />
+
+      <label>Price Per Unit</label><br />
+      <input type="number" step="0.01" id="quotePrice" /><br />
+
+      <label>Stock Quantity to Commit</label><br />
+      <input type="number" step="0.01" id="quoteQty" /><br />
+
+      <label>Estimated Date</label><br />
+      <input type="date" id="quoteDate" /><br />
+
+      <button onclick="saveQuotation()">Save Quotation</button>
+      <button onclick="resetQuoteForm()">Clear</button>
+    </div>
+
+    <!-- My Quotations -->
+    <div class="section">
+      <h2>My Quotations</h2>
+      <select id="quoteStatusFilter" onchange="loadQuotations()">
+        <option value="">All</option>
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Quote ID</th><th>Req ID</th><th>Product</th><th>Price</th>
+            <th>Qty</th><th>Est. Date</th><th>Verification</th><th>Order Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="quotationsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/supplier/requests.js"></script>
+</body>
+</html>
