@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Officer Dashboard - AgriConnect</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>AgriConnect</strong>
+    <a href="/farmer/dashboard.html">Dashboard</a>
+    <button type="button" onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <div class="section">
+      <h2>Profile</h2>
+      <div id="profileBox">Loading profile...</div>
+    </div>
+
+    <div class="section">
+      <h2>Role Workspace</h2>
+      <p>Add role-specific panels here using <code>sendRequest(...)</code>.</p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/farmer/dashboard.js"></script>
+</body>
+</html>

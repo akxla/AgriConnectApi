@@ -1,4 +1,9 @@
 window.onload = function () {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("expired") === "1") {
+    showAlert("Session expired. Please log in again.", true);
+  }
+
   const user = getCurrentUser();
   if (getToken() && user && user.role) {
     redirectByRole(user.role);
@@ -14,6 +19,7 @@ async function loginUser() {
   try {
     const res = await sendRequest("/auth/login", "POST", dto);
     saveSession(res.token, {
+      userId: res.userId,
       firstName: res.firstName,
       lastName: res.lastName,
       email: res.email,
