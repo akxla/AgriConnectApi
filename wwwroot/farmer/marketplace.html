@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AgriConnect - Marketplace</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>Farmer</strong>
+    <a href="/farmer/dashboard.html">Dashboard</a>
+    <a href="/farmer/profile.html">My Profile</a>
+    <a href="/farmer/requests.html">Supply Requests</a>
+    <a href="/farmer/crops.html">My Crops</a>
+    <a href="/farmer/marketplace.html">Marketplace</a>
+    <a href="/farmer/orders.html">Orders</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <div class="section">
+      <h2>Available Crop Listings</h2>
+      <input type="text" id="cropSearch" placeholder="Search crop or location..." />
+      <button onclick="searchCrops()">Search</button>
+      <button onclick="loadCrops()">Show All</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Crop</th>
+            <th>Farmer</th>
+            <th>Quantity</th>
+            <th>Price / Unit</th>
+            <th>Location</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody id="cropTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/farmer/marketplace.js"></script>
+</body>
+</html>

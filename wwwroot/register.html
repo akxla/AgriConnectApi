@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AgriConnect - Register</title>
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body>
+  <nav>
+    <strong>AgriConnect</strong>
+    <a href="/index.html">Login</a>
+    <a href="/register.html">Register</a>
+  </nav>
+
+  <div class="container">
+    <div id="alertBox" class="alert" style="display:none;"></div>
+
+    <div class="section">
+      <h2>Farmer Registration</h2>
+      <div>
+        <label>Full Name</label><br />
+        <input type="text" id="fullName" />
+      </div>
+      <div>
+        <label>Email</label><br />
+        <input type="email" id="email" />
+      </div>
+      <div>
+        <label>Phone Number</label><br />
+        <input type="text" id="phoneNumber" />
+      </div>
+      <div>
+        <label>Address</label><br />
+        <input type="text" id="address" />
+      </div>
+      <div>
+        <label>District</label><br />
+        <input type="text" id="district" />
+      </div>
+      <div>
+        <label>Password</label><br />
+        <input type="password" id="password" />
+      </div>
+      <button onclick="registerUser()">Register</button>
+      <p>Already registered? <a href="/index.html">Log in</a></p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/register.js"></script>
+</body>
+</html>
