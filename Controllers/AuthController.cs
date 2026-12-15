@@ -22,7 +22,7 @@ public class AuthController : ControllerBase
         [FromBody] RegisterFarmerDto registerDto,
         CancellationToken ct)
     {
-        var result = await _authService.FarmerRegister(registerDto, ct);
+        var result = await _authService.RegisterAsync(registerDto, ct);
 
         if (result == null)
         {
@@ -41,7 +41,7 @@ public class AuthController : ControllerBase
         [FromBody] LoginDto loginDto,
         CancellationToken ct)
     {
-        var result = await _authService.LoginFarmerAsync(loginDto, ct);
+        var result = await _authService.LoginAsync(loginDto, ct);
 
         if (result == null)
         {
