@@ -75,6 +75,9 @@ public class InventoryService : IInventoryService
 
         if (existingItem != null)
             return null!;
+        
+        if (inventoryDto.Price < 0 || inventoryDto.AddingQuantity < 0)
+            return null!;
 
         var item = new SupplierInventory
         {
@@ -102,6 +105,9 @@ public class InventoryService : IInventoryService
             .FirstOrDefaultAsync(i => i.SupplierID == supplierId && i.ProductID == productId);
 
         if (item == null)
+            return null;
+        
+        if (inventoryDto.Price < 0 || inventoryDto.FreeStockQuantity < 0)
             return null;
 
         item.PricePerUnit = inventoryDto.Price;

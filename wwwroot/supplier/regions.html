@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <title>Region Scope - Supplier</title>
   <link rel="stylesheet" href="/css/site.css" />
+  <style>
+    .status-strip { padding: 10px 14px; margin-bottom: 12px; border: 1px solid #ccc; background: #fff; font-weight: bold; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tab-row { display: flex; gap: 10px; margin: 10px 0; }
+    .tab-btn { padding: 6px 16px; border-radius: 16px; border: 1px solid #2e6b3e; background: #fff; color: #222; cursor: pointer; }
+    .tab-btn.active { background: #2e6b3e; color: #fff; font-weight: bold; }
+    .scroll-box { max-height: 240px; overflow-y: auto; border: 1px solid #ccc; padding: 6px; }
+    .in-scope { color: green; font-weight: bold; }
+    .not-scope { color: #b00020; font-weight: bold; }
+  </style>
 </head>
 <body>
   <nav>
@@ -20,49 +30,46 @@
   <div class="container">
     <div id="alertBox" class="alert" style="display:none;"></div>
 
-    <!-- My Scoped Regions -->
-    <div class="section">
-      <h2>My Region Scopes</h2>
-      <input type="text" id="myScopeSearch" placeholder="Search my regions..." />
-      <button onclick="searchMyScopes()">Search</button>
-      <button onclick="loadMyScopes()">Show All</button>
+    <!-- Request back message -->
+    <div id="alertBox" class="status-strip" style="display:block;">Ready.</div>
 
-      <table>
-        <thead>
-          <tr><th>Region</th><th>Action</th></tr>
-        </thead>
-        <tbody id="myScopesTable"></tbody>
-      </table>
+    <!-- Main Panel: All regions (default) & My region -->
+    <div class="section">
+      <div class="top-bar">
+        <h2 style="margin:0;">Regions</h2>
+        <div>
+          <label for="regionSearch">Search</label>
+          <input type="text" id="regionSearch" placeholder="Search regions..." />
+          <button onclick="searchRegions()">Search</button>
+          <button onclick="resetRegions()">Show All</button>
+        </div>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" id="btnTabAll" class="tab-btn active" onclick="showTab('all')">All regions</button>
+        <button type="button" id="btnTabMine" class="tab-btn" onclick="showTab('mine')">My region</button>
+      </div>
+
+      <div class="scroll-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Region</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="regionsTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Add Existing Region to My Scope -->
+    <!-- Add New Region -->
     <div class="section">
-      <h2>All System Regions</h2>
-      <input type="text" id="allRegionSearch" placeholder="Search all regions..." />
-      <button onclick="searchAllRegions()">Search</button>
-      <button onclick="loadAllRegions()">Show All</button>
-
-      <table>
-        <thead>
-          <tr><th>Region</th><th>Action</th></tr>
-        </thead>
-        <tbody id="allRegionsTable"></tbody>
-      </table>
-    </div>
-
-    <!-- Create New Region in System -->
-    <div class="section">
-      <h2>Add New Region to System</h2>
+      <h3 style="margin-top:0;">Add new region</h3>
+      <label for="newRegionName">Region Name</label><br />
       <input type="text" id="newRegionName" placeholder="e.g. Galle" />
       <button onclick="createRegion()">Create Region</button>
-    </div>
-
-    <!-- Check if Delivery Address Matches Scope -->
-    <div class="section">
-      <h2>Check Address Scope</h2>
-      <input type="text" id="checkAddressInput" placeholder="e.g. Ambalangoda, Galle" />
-      <button onclick="checkAddressInScope()">Check</button>
-      <p id="addressMatchResult"></p>
     </div>
   </div>
 

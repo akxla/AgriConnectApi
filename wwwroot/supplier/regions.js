@@ -1,3 +1,7 @@
+let currentTab = "all";
+let allRegionsCache = [];
+let myScopesCache = [];
+
 window.onload = function () {
   const user = getCurrentUser();
   if (!getToken() || !user || user.role !== "Supplier") {
@@ -5,41 +9,78 @@ window.onload = function () {
     return;
   }
 
-  loadMyScopes();
-  loadAllRegions();
+  loadData();
 };
 
-async function loadMyScopes() {
+async function loadData() {
   try {
-    const list = await sendRequest("/supplierregionscopes/scope", "GET");
-    renderMyScopes(list || []);
+    allRegionsCache = (await sendRequest("/supplierregionscopes/regions", "GET")) || [];
+    myScopesCache = (await sendRequest("/supplierregionscopes/scope", "GET")) || [];
+    renderCurrentTab();
   } catch (err) {
     showAlert(err.message, true);
   }
 }
 
-async function searchMyScopes() {
-  const phrase = document.getElementById("myScopeSearch").value.trim();
+async function searchRegions() {
+  const phrase = document.getElementById("regionSearch").value.trim();
   try {
-    const list = await sendRequest(
-      "/supplierregionscopes/scope/search?searchphrase=" + encodeURIComponent(phrase),
-      "GET"
-    );
-    renderMyScopes(list || []);
+    if (!phrase) {
+      await loadData();
+      return;
+    }
+    allRegionsCache =
+      (await sendRequest(
+        "/supplierregionscopes/regions/search?searchphrase=" + encodeURIComponent(phrase),
+        "GET"
+      )) || [];
+    myScopesCache =
+      (await sendRequest(
+        "/supplierregionscopes/scope/search?searchphrase=" + encodeURIComponent(phrase),
+        "GET"
+      )) || [];
+    renderCurrentTab();
   } catch (err) {
     showAlert(err.message, true);
   }
 }
 
-function renderMyScopes(list) {
-  const tbody = document.getElementById("myScopesTable");
+function resetRegions() {
+  document.getElementById("regionSearch").value = "";
+  loadData();
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  document.getElementById("btnTabAll").classList.toggle("active", tab === "all");
+  document.getElementById("btnTabMine").classList.toggle("active", tab === "mine");
+  renderCurrentTab();
+}
+
+function isInScope(regionId) {
+  return myScopesCache.some((r) => r.regionID === regionId);
+}
+
+function renderCurrentTab() {
+  const tbody = document.getElementById("regionsTableBody");
   tbody.innerHTML = "";
 
-  for (const r of list) {
+  const rows = currentTab === "all" ? allRegionsCache : myScopesCache;
+
+  for (const r of rows) {
+    const scoped = currentTab === "mine" || isInScope(r.regionID);
+    const statusHtml = scoped
+      ? `<span class="in-scope">in scope</span>`
+      : `<span class="not-scope">not in scope</span>`;
+    const actionHtml = scoped
+      ? `<button class="danger" onclick="removeScope(${r.regionID})">Remove</button>`
+      : `<button onclick="addScope(${r.regionID})">Add</button>`;
+
     const row = document.createElement("tr");
     row.innerHTML = `
       <td>${r.regionName}</td>
-      <td><button class="danger" onclick="removeScope(${r.regionID})">Remove</button></td>
+      <td>${statusHtml}</td>
+      <td>${actionHtml}</td>
     `;
     tbody.appendChild(row);
   }
@@ -48,8 +89,8 @@ function renderMyScopes(list) {
 async function addScope(regionId) {
   try {
     await sendRequest("/supplierregionscopes/scope/" + regionId, "POST");
-    showAlert("Region added to your scope.");
-    loadMyScopes();
+    showAlert("OK: Region added to your scope.");
+    await loadData();
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -58,46 +99,16 @@ async function addScope(regionId) {
 async function removeScope(regionId) {
   try {
     await sendRequest("/supplierregionscopes/scope/" + regionId, "DELETE");
-    showAlert("Region removed from your scope.");
-    loadMyScopes();
+    showAlert("OK: Region removed from your scope.");
+    await loadData();
   } catch (err) {
+    // If DELETE succeeded with empty body and only response.json() failed, still refresh
+    if (err.message && err.message.includes("Unexpected end of JSON input")) {
+      showAlert("OK: Region removed from your scope.");
+      await loadData();
+      return;
+    }
     showAlert(err.message, true);
-  }
-}
-
-async function loadAllRegions() {
-  try {
-    const list = await sendRequest("/supplierregionscopes/regions", "GET");
-    renderAllRegions(list || []);
-  } catch (err) {
-    showAlert(err.message, true);
-  }
-}
-
-async function searchAllRegions() {
-  const phrase = document.getElementById("allRegionSearch").value.trim();
-  try {
-    const list = await sendRequest(
-      "/supplierregionscopes/regions/search?searchphrase=" + encodeURIComponent(phrase),
-      "GET"
-    );
-    renderAllRegions(list || []);
-  } catch (err) {
-    showAlert(err.message, true);
-  }
-}
-
-function renderAllRegions(list) {
-  const tbody = document.getElementById("allRegionsTable");
-  tbody.innerHTML = "";
-
-  for (const r of list) {
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${r.regionName}</td>
-      <td><button onclick="addScope(${r.regionID})">Add to My Scope</button></td>
-    `;
-    tbody.appendChild(row);
   }
 }
 
@@ -108,24 +119,8 @@ async function createRegion() {
   try {
     await sendRequest("/supplierregionscopes/regions", "POST", name);
     document.getElementById("newRegionName").value = "";
-    showAlert("New region created.");
-    loadAllRegions();
-  } catch (err) {
-    showAlert(err.message, true);
-  }
-}
-
-async function checkAddressInScope() {
-  const addr = document.getElementById("checkAddressInput").value.trim();
-  if (!addr) return;
-
-  try {
-    const matched = await sendRequest(
-      "/supplierregionscopes/scope/ismatching?address=" + encodeURIComponent(addr),
-      "GET"
-    );
-    document.getElementById("addressMatchResult").textContent =
-      matched ? "Address is IN your region scope." : "Address is OUT of your region scope.";
+    showAlert("OK: New region created.");
+    await loadData();
   } catch (err) {
     showAlert(err.message, true);
   }
