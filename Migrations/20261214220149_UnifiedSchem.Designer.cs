@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace AgriConnectApi.Migrations
 {
-    [DbContext(typeof(FarmerDbContext))]
+    [DbContext(typeof(AppDbContext))]
     [Migration("20261214220149_UnifiedSchem")]
     partial class UnifiedSchem
     {

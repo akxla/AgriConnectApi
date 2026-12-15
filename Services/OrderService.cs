@@ -8,9 +8,9 @@ namespace AgriConnectApi.Services;
 
 public class OrderService : IOrderService
 {
-    private readonly FarmerDbContext _db;
+    private readonly AppDbContext _db;
 
-    public OrderService(FarmerDbContext db)
+    public OrderService(AppDbContext db)
     {
         _db = db;
     }

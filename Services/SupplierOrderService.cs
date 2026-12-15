@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-
 using AgriConnectApi.Data;
 using AgriConnectApi.DTOs;
 using AgriConnectApi.IServices;
@@ -18,49 +17,50 @@ public class SupplierOrderService : ISupplierOrderService
 
     public async Task<List<SupplierOrderResponseDto>> ViewMyOrdersAsync(int supplierId)
     {
-        var orders = await _context.Orders
-            .Include(o => o.SupplyRequest)
-            .Include(o => o.Quotation!)
-                .ThenInclude(q => q.Product)
-            .Where(o => o.Quotation != null && o.Quotation.SupplierID == supplierId)
-            .ToListAsync();
+        var results = await (
+            from o in _context.Orders.Include(x => x.SupplyRequest)
+            join q in _context.Quotations.Include(x => x.Product)
+                on o.QuotationId equals q.QuotationID.ToString()
+            where q.SupplierID == supplierId
+            select new { Order = o, Quotation = q }
+        ).ToListAsync();
 
-        return orders.Select(MapToSupplierOrderResponseDto).ToList();
+        return results.Select(x => MapToSupplierOrderResponseDto(x.Order, x.Quotation)).ToList();
     }
 
     public async Task<SupplierOrderResponseDto?> GetOrderDetailsByIdAsync(int orderId, int supplierId)
     {
-        var order = await _context.Orders
-            .Include(o => o.SupplyRequest)
-            .Include(o => o.Quotation!)
-                .ThenInclude(q => q.Product)
-            .FirstOrDefaultAsync(o =>
-                o.OrderId == orderId &&
-                o.Quotation != null &&
-                o.Quotation.SupplierID == supplierId);
+        var result = await (
+            from o in _context.Orders.Include(x => x.SupplyRequest)
+            join q in _context.Quotations.Include(x => x.Product)
+                on o.QuotationId equals q.QuotationID.ToString()
+            where o.Id == orderId && q.SupplierID == supplierId
+            select new { Order = o, Quotation = q }
+        ).FirstOrDefaultAsync();
 
-        if (order == null)
+        if (result == null)
             return null;
 
-        return MapToSupplierOrderResponseDto(order);
+        return MapToSupplierOrderResponseDto(result.Order, result.Quotation);
     }
 
     public async Task<List<SupplierOrderResponseDto>> GetOrdersByStatusAsync(int supplierId, string status)
     {
-        var query = _context.Orders
-            .Include(o => o.SupplyRequest)
-            .Include(o => o.Quotation!)
-                .ThenInclude(q => q.Product)
-            .Where(o => o.Quotation != null && o.Quotation.SupplierID == supplierId);
+        var query =
+            from o in _context.Orders.Include(x => x.SupplyRequest)
+            join q in _context.Quotations.Include(x => x.Product)
+                on o.QuotationId equals q.QuotationID.ToString()
+            where q.SupplierID == supplierId
+            select new { Order = o, Quotation = q };
 
         if (!string.IsNullOrWhiteSpace(status))
         {
             var normalizedStatus = status.Trim().ToLower();
-            query = query.Where(o => o.OrderStatus.ToLower() == normalizedStatus);
+            query = query.Where(x => x.Order.Status.ToLower() == normalizedStatus);
         }
 
-        var orders = await query.ToListAsync();
-        return orders.Select(MapToSupplierOrderResponseDto).ToList();
+        var results = await query.ToListAsync();
+        return results.Select(x => MapToSupplierOrderResponseDto(x.Order, x.Quotation)).ToList();
     }
 
     public async Task<SupplierOrderResponseDto?> UpdateDeliveryStatusAsync(int orderId, string status, int supplierId)
@@ -68,45 +68,42 @@ public class SupplierOrderService : ISupplierOrderService
         if (string.IsNullOrWhiteSpace(status))
             return null;
 
-        var order = await _context.Orders
-            .Include(o => o.SupplyRequest)
-            .Include(o => o.Quotation!)
-                .ThenInclude(q => q.Product)
-            .FirstOrDefaultAsync(o =>
-                o.OrderId == orderId &&
-                o.Quotation != null &&
-                o.Quotation.SupplierID == supplierId);
+        var result = await (
+            from o in _context.Orders.Include(x => x.SupplyRequest)
+            join q in _context.Quotations.Include(x => x.Product)
+                on o.QuotationId equals q.QuotationID.ToString()
+            where o.Id == orderId && q.SupplierID == supplierId
+            select new { Order = o, Quotation = q }
+        ).FirstOrDefaultAsync();
 
-        if (order == null)
+        if (result == null)
             return null;
 
-        order.OrderStatus = status.Trim();
+        result.Order.Status = status.Trim();
         await _context.SaveChangesAsync();
 
-        return MapToSupplierOrderResponseDto(order);
+        return MapToSupplierOrderResponseDto(result.Order, result.Quotation);
     }
 
-    // Mapping to the dto
-
-    private static SupplierOrderResponseDto MapToSupplierOrderResponseDto(Order order) => new()
+    private static SupplierOrderResponseDto MapToSupplierOrderResponseDto(Order order, Quotation quotation) => new()
     {
-        OrderId = order.OrderId,
+        OrderId = order.Id,
         FarmerId = order.FarmerId,
         SupplyRequestId = order.SupplyRequestId,
-        QuotationId = order.QuotationId,
+        QuotationId = quotation.QuotationID,
 
         // Order Related Details from quotation
-        ProductId = order.Quotation?.ProductID ?? 0,
-        ProductName = order.Quotation?.Product?.ProductName ?? string.Empty,
-        OrderedQuantity = order.Quotation?.Quantity ?? 0m,
-        PricePerUnit = order.Quotation?.PricePerUnit ?? 0m,
-        EstimatedDate = order.Quotation?.EstimatedDate ?? default,
+        ProductId = quotation.ProductID,
+        ProductName = quotation.Product?.ProductName ?? string.Empty,
+        OrderedQuantity = quotation.StockQuantity,
+        PricePerUnit = quotation.PricePerUnit,
+        EstimatedDate = quotation.EstimatedDate,
 
         // From supply request
         DeliveryLocation = order.SupplyRequest?.DeliveryLocation ?? string.Empty,
 
         // Specific
-        OrderStatus = order.OrderStatus,
+        OrderStatus = order.Status,
         ConfirmedAtUtc = order.ConfirmedAtUtc
     };
 }

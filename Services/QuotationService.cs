@@ -50,7 +50,7 @@ public class QuotationService : IQuotationService
     public async Task<SupplyRequestResponseDto?> GetRequestsDetailsByIdAsync(int requestId, int supplierId)
     {
         var request = await _context.SupplyRequests
-            .FirstOrDefaultAsync(sr => sr.RequestID == requestId && sr.Status == "Pending");
+            .FirstOrDefaultAsync(sr => sr.Id == requestId && sr.Status == "Pending");
 
         if (request == null || !await _regionScopeService.IsInScopeAsync(request.DeliveryLocation, supplierId))
             return null;
@@ -89,7 +89,7 @@ public class QuotationService : IQuotationService
     public async Task<QuotationResponseDto> CreateQuotationAsync(int requestID,int productId,MakeAQuoteToARequestDto quotationDto,int supplierId)
     {
         var request = await _context.SupplyRequests
-            .FirstOrDefaultAsync(sr => sr.RequestID == requestID && sr.Status == "Pending");
+            .FirstOrDefaultAsync(sr => sr.Id == requestID && sr.Status == "Pending");
 
         if (request == null || !await _regionScopeService.IsInScopeAsync(request.DeliveryLocation, supplierId))
             return null!;
@@ -220,13 +220,13 @@ public class QuotationService : IQuotationService
 
     private static SupplyRequestResponseDto MapToSupplyRequestResponseDto(SupplyRequest sr) => new()
     {
-        SupplyRequestID = sr.RequestID,
+        SupplyRequestID = sr.Id,
         ItemName = sr.ItemName,
         Unit = sr.Unit,
-        RequestedQuantity = sr.RequestedQuantity,
+        RequestedQuantity = sr.Quantity,
         PreferredDate = sr.PreferredDate,
         DeliveryLocation = sr.DeliveryLocation,
-        CreatedAt = sr.CreatedAt
+        CreatedAt = sr.CreatedAtUtc
     };
 
     private static QuotationResponseDto MapToQuotationResponseDto(Quotation q) => new()

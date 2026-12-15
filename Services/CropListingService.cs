@@ -8,9 +8,9 @@ namespace AgriConnectApi.Services;
 
 public class CropListingService : ICropListingService
 {
-    private readonly FarmerDbContext _db;
+    private readonly AppDbContext _db;
 
-    public CropListingService(FarmerDbContext db)
+    public CropListingService(AppDbContext db)
     {
         _db = db;
     }

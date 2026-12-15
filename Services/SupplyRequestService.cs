@@ -8,9 +8,9 @@ namespace AgriConnectApi.Services;
 
 public class SupplyRequestService : ISupplyRequestService
 {
-    private readonly FarmerDbContext _db;
+    private readonly AppDbContext _db;
 
-    public SupplyRequestService(FarmerDbContext db)
+    public SupplyRequestService(AppDbContext db)
     {
         _db = db;
     }

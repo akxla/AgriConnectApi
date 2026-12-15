@@ -8,9 +8,9 @@ namespace AgriConnectApi.Services;
 
 public class FarmerProfileService : IFarmerService
 {
-    private readonly FarmerDbContext _db;
+    private readonly AppDbContext _db;
 
-    public FarmerProfileService(FarmerDbContext db)
+    public FarmerProfileService(AppDbContext db)
     {
         _db = db;
     }

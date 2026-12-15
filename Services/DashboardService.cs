@@ -7,9 +7,9 @@ namespace AgriConnectApi.Services;
 
 public class DashboardService : IDashboardService
 {
-    private readonly FarmerDbContext _db;
+    private readonly AppDbContext _db;
 
-    public DashboardService(FarmerDbContext db)
+    public DashboardService(AppDbContext db)
     {
         _db = db;
     }

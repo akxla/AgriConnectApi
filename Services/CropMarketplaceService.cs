@@ -30,7 +30,7 @@ public class CropMarketplaceService : ICropMarketplaceService
     {
         var listing = await _context.CropListings
             .Include(c => c.Farmer)
-            .FirstOrDefaultAsync(c => c.CropListId == CropListId && c.Status == "Available");
+            .FirstOrDefaultAsync(c => c.Id == CropListId && c.Status == "Available");
 
         if (listing == null)
             return null;
@@ -62,7 +62,7 @@ public class CropMarketplaceService : ICropMarketplaceService
     // FarmerPhoneNumber maps from the User model db 
     private static CropMarketResponseDto MapToCropMarketResponseDto(CropListing listing) => new()
     {
-        CropListId = listing.CropListId,
+        CropListId = listing.Id,
         FarmerId = listing.FarmerId,
         FarmerPhoneNumber = listing.Farmer?.PhoneNumber ?? string.Empty,
         CropName = listing.CropName,
