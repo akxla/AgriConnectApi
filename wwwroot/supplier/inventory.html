@@ -4,104 +4,142 @@
   <meta charset="UTF-8" />
   <title>Supplier Inventory</title>
   <link rel="stylesheet" href="/css/site.css" />
+  <style>
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tab-row { display: flex; gap: 10px; margin: 10px 0; }
+    .tab-btn { padding: 6px 16px; border-radius: 16px; border: 1px solid #2e6b3e; background: #fff; color: #222; cursor: pointer; }
+    .tab-btn.active { background: #2e6b3e; color: #fff; font-weight: bold; }
+    .scroll-box { max-height: 220px; overflow-y: auto; border: 1px solid #ccc; padding: 6px; }
+    .detail-bar { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .action-bar { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+    .action-fields { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .action-btns { display: flex; flex-direction: column; gap: 6px; }
+    .new-prod-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+    .in-inv { color: green; font-weight: bold; }
+    .not-inv { color: #b00020; font-weight: bold; }
+  </style>
 </head>
 <body>
   <nav>
-  <strong>AgriConnect Supplier</strong>
-  <a href="/supplier/dashboard.html">Dashboard</a>
-  <a href="/supplier/regions.html">Region Scope</a>
-  <a href="/supplier/requests.html">Requests &amp; Quotes</a>
-  <a href="/supplier/inventory.html">Inventory</a>
-  <a href="/supplier/marketplace.html">Marketplace</a>
-  <a href="/supplier/orders.html">Orders</a>
-  <button onclick="logout()" style="margin-left:auto;">Logout</button>
-</nav>
+    <strong>AgriConnect Supplier</strong>
+    <a href="/supplier/dashboard.html">Dashboard</a>
+    <a href="/supplier/regions.html">Region Scope</a>
+    <a href="/supplier/requests.html">Requests &amp; Quotes</a>
+    <a href="/supplier/inventory.html">Inventory</a>
+    <a href="/supplier/marketplace.html">Marketplace</a>
+    <a href="/supplier/orders.html">Orders</a>
+    <button onclick="logout()" style="margin-left:auto;">Logout</button>
+  </nav>
 
   <div class="container">
-    <div id="alertBox" class="alert" style="display:none;"></div>
-
-    <!-- Personal Inventory -->
+    <!-- 1. Upper Panel: All (default) & My Inventory -->
     <div class="section">
-      <h2>My Inventory</h2>
-      <input type="text" id="myInventorySearch" placeholder="Search my inventory..." />
-      <button onclick="searchMyInventory()">Search</button>
-      <button onclick="loadMyInventory()">Show All</button>
+      <div class="top-bar">
+        <h2 style="margin:0;">Products</h2>
+        <div>
+          <label for="productSearch">Search</label>
+          <input type="text" id="productSearch" placeholder="Search..." />
+          <button onclick="searchProducts()">Search</button>
+          <button onclick="resetProducts()">Show All</button>
+        </div>
+      </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Category</th>
-            <th>Free Stock</th>
-            <th>Committed</th>
-            <th>Unit Price</th>
-            <th>Update (Free Stock / Price)</th>
-            <th>Delete</th>
-          </tr>
-        </thead>
-        <tbody id="myInventoryTable"></tbody>
-      </table>
+      <div class="tab-row">
+        <button type="button" id="btnTabAll" class="tab-btn active" onclick="showTab('all')">All</button>
+        <button type="button" id="btnTabMine" class="tab-btn" onclick="showTab('mine')">My Inventory</button>
+      </div>
+
+      <div class="scroll-box">
+        <table>
+          <thead id="productsTableHead"></thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Add Selected Global Product to Personal Inventory -->
+    <!-- 2. Detail Panel (for whichever item has View clicked) -->
     <div class="section">
-      <h2>Add to My Inventory</h2>
-      <p id="selectedProductText">Selected product: None (click Select in Global Products below)</p>
+      <div class="detail-bar">
+        <strong id="detailName">No item selected</strong>
+        <span id="detailDesc">Click View on a product above.</span>
+        <span>Category: <strong id="detailCategory">-</strong></span>
+        <span>Unit: <strong id="detailUnit">-</strong></span>
+      </div>
+    </div>
+
+    <!-- 3. HTTP / Status Message Space -->
+    <div id="alertBox" class="alert" style="display:block;">Ready.</div>
+
+    <!-- 4. Action Panel (Add if not in inventory, Update/Remove if in inventory) -->
+    <div class="section">
       <input type="hidden" id="selectedProductId" />
+      <p id="actionHint" style="margin:0;">Select a product and click <strong>View</strong>.</p>
 
-      <label>Free Stock Quantity</label><br />
-      <input type="number" step="0.01" id="addFreeStock" /><br />
+      <div id="addActionBox" class="action-bar" style="display:none;">
+        <div class="action-fields">
+          <div>
+            <label>Price</label><br />
+            <input type="number" step="0.01" id="addPrice" style="width:90px;" />
+          </div>
+          <div>
+            <label>Free quantity</label><br />
+            <input type="number" step="0.01" id="addFreeQty" style="width:90px;" />
+          </div>
+          <div>
+            <span>Committed quantity: <strong id="addCommittedQty">0</strong></span>
+          </div>
+        </div>
+        <div class="action-btns">
+          <button onclick="addSelectedProductToInventory()">Add</button>
+        </div>
+      </div>
 
-      <label>Unit Price</label><br />
-      <input type="number" step="0.01" id="addUnitPrice" /><br />
-
-      <button onclick="addSelectedProductToInventory()">Add to Inventory</button>
+      <div id="updateActionBox" class="action-bar" style="display:none;">
+        <div class="action-fields">
+          <div>
+            <label>Price</label><br />
+            <input type="number" step="0.01" id="updPrice" style="width:90px;" />
+          </div>
+          <div>
+            <label>Free quantity</label><br />
+            <input type="number" step="0.01" id="updFreeQty" style="width:90px;" />
+          </div>
+          <div>
+            <span>Committed quantity: <strong id="updCommittedQty">0</strong></span>
+          </div>
+        </div>
+        <div class="action-btns">
+          <button onclick="updateSelectedInventoryItem()">Update</button>
+          <button class="danger" onclick="removeSelectedInventoryItem()">Remove</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Global Products -->
+    <!-- 5. Add New Product -->
     <div class="section">
-      <h2>Global Products</h2>
-      <input type="text" id="globalProductSearch" placeholder="Search global products..." />
-      <button onclick="searchGlobalProducts()">Search</button>
-      <button onclick="loadGlobalProducts()">Show All</button>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Unit</th>
-            <th>Description</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="globalProductsTable"></tbody>
-      </table>
-    </div>
-
-    <!-- Add New Product to System -->
-    <div class="section">
-      <h2>Add New Global Product to System</h2>
-      <label>Product Name</label><br />
-      <input type="text" id="newProdName" /><br />
-
-      <label>Category</label><br />
-      <select id="newProdCategory">
-        <option value="Supplies">Supplies</option>
-        <option value="Tools">Tools</option>
-        <option value="Fertilizers">Fertilizers</option>
-        <option value="Seeds">Seeds</option>
-        <option value="Pesticides">Pesticides</option>
-        <option value="Equipment">Equipment</option>
-      </select><br />
-
-      <label>Unit</label><br />
-      <input type="text" id="newProdUnit" placeholder="kg, L, Bag, Box" /><br />
-
-      <label>Description</label><br />
-      <input type="text" id="newProdDesc" /><br />
-
-      <button onclick="createGlobalProduct()">Create Product</button>
+      <h3 style="margin-top:0;">Add new product</h3>
+      <div class="new-prod-row">
+        <div>
+          <label>Name</label><br />
+          <input type="text" id="newProdName" /><br /><br />
+          <label>Unit</label>
+          <input type="text" id="newProdUnit" placeholder="kg, L, Bag, Box" style="width:90px;" />
+          <label>Category</label>
+          <select id="newProdCategory">
+            <option value="Supplies">Supplies</option>
+            <option value="Tools">Tools</option>
+            <option value="Fertilizers">Fertilizers</option>
+            <option value="Seeds">Seeds</option>
+            <option value="Pesticides">Pesticides</option>
+            <option value="Equipment">Equipment</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <label>Description</label><br />
+          <textarea id="newProdDesc" rows="3" style="width:100%;"></textarea><br /><br />
+          <button onclick="createGlobalProduct()">Create Product</button>
+        </div>
+      </div>
     </div>
   </div>
 
