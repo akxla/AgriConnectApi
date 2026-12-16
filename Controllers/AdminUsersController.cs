@@ -69,18 +69,11 @@ namespace AgriConnectApi.Controllers
             CancellationToken cancellationToken)
         {
             var email = request.Email.Trim().ToLowerInvariant();
-            var employeeNumber = request.EmployeeNumber.Trim();
 
             if (await _context.Users.AnyAsync(
                 u => u.Email.ToLower() == email, cancellationToken))
             {
                 return Conflict(new { message = "This email is already registered." });
-            }
-
-            if (await _context.AgricultureOfficers.AnyAsync(
-                o => o.EmployeeNumber == employeeNumber, cancellationToken))
-            {
-                return Conflict(new { message = "This employee number is already registered." });
             }
 
             var nameParts = request.FullName.Trim()
@@ -120,7 +113,7 @@ namespace AgriConnectApi.Controllers
                 {
                     UserId = user.UserId,
                     FullName = request.FullName.Trim(),
-                    EmployeeNumber = employeeNumber,
+                    EmployeeNumber = null,
                     Specialization = request.Specialization?.Trim(),
                     District = request.District?.Trim(),
                     Office = request.Office?.Trim(),
@@ -132,12 +125,16 @@ namespace AgriConnectApi.Controllers
                 _context.AgricultureOfficers.Add(officer);
                 await _context.SaveChangesAsync(cancellationToken);
 
+                officer.EmployeeNumber = $"OFF-{officer.OfficerId:D4}";
+                await _context.SaveChangesAsync(cancellationToken);
+
                 await transaction.CommitAsync(cancellationToken);
 
                 return Ok(new
                 {
                     message = "Agriculture Officer account created successfully.",
                     officerId = officer.OfficerId,
+                    employeeNumber = officer.EmployeeNumber,
                     userId = user.UserId,
                     fullName = officer.FullName,
                     email = user.Email,
@@ -152,3 +149,4 @@ namespace AgriConnectApi.Controllers
         }
     }
 }
+

@@ -2,7 +2,7 @@
 
 namespace AgriConnectApi.DTOs.Admin
 {
-    public class RegisterOfficerRequestDto : IValidatableObject
+    public class RegisterOfficerRequestDto
     {
         [Required]
         [StringLength(100)]
@@ -18,10 +18,6 @@ namespace AgriConnectApi.DTOs.Admin
         [StringLength(100)]
         public string Password { get; set; } = string.Empty;
 
-        [Required]
-        [StringLength(30)]
-        public string EmployeeNumber { get; set; } = string.Empty;
-
         [StringLength(100)]
         public string? Specialization { get; set; }
 
@@ -35,17 +31,5 @@ namespace AgriConnectApi.DTOs.Admin
         [Phone]
         [StringLength(15)]
         public string ContactNumber { get; set; } = string.Empty;
-
-        public IEnumerable<ValidationResult> Validate(
-            ValidationContext validationContext)
-        {
-            if (string.IsNullOrWhiteSpace(FullName))
-                yield return new ValidationResult(
-                    "Full name is required.", new[] { nameof(FullName) });
-
-            if (string.IsNullOrWhiteSpace(EmployeeNumber))
-                yield return new ValidationResult(
-                    "Employee number is required.", new[] { nameof(EmployeeNumber) });
-        }
     }
 }
