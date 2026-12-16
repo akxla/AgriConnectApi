@@ -1,89 +1,74 @@
-
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
+using AgriConnectApi.Data;
 using AgriConnectApi.DTOs.AdminDashboard;
 using AgriConnectApi.IServices;
+using Microsoft.EntityFrameworkCore;
 
 namespace AgriConnectApi.Services
 {
     public class AdminDashboardService : IAdminDashboardService
     {
-        private readonly IHttpClientFactory _httpClientFactory;
-        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly AppDbContext _context;
         private readonly ILogger<AdminDashboardService> _logger;
 
         public AdminDashboardService(
-            IHttpClientFactory httpClientFactory,
-            IHttpContextAccessor httpContextAccessor,
+            AppDbContext context,
             ILogger<AdminDashboardService> logger)
         {
-            _httpClientFactory = httpClientFactory;
-            _httpContextAccessor = httpContextAccessor;
+            _context = context;
             _logger = logger;
         }
 
         public async Task<AdminDashboardDto> GetDashboardAsync()
         {
-            var httpContext = _httpContextAccessor.HttpContext;
+            var totalUsers = await _context.Users.CountAsync();
+            var totalFarmers = await _context.Users
+                .CountAsync(u => u.Role == "Farmer");
+            var totalAgriculturalSupplies = await _context.Products.CountAsync();
 
-            // Verify administrator authentication.
-            if (httpContext?.User.Identity?.IsAuthenticated != true ||
-                !httpContext.User.IsInRole("Admin"))
+            var totalSuppliers = await _context.Users
+                .CountAsync(u => u.Role == "Supplier");
+            var totalOfficerUsers = await _context.Users
+                .CountAsync(u => u.Role == "Agricultural_Officer");
+
+            var totalOfficers = await _context.AgricultureOfficers.CountAsync();
+
+            var activeOfficers = await _context.AgricultureOfficers
+                .CountAsync(o => o.IsActive);
+
+            var totalRecommendations = await _context.Recommendations
+                .CountAsync();
+
+            var publishedRecommendations = await _context.Recommendations
+                .CountAsync(r => r.Status == "Published");
+
+            var draftRecommendations = await _context.Recommendations
+                .CountAsync(r => r.Status == "Draft");
+
+            var archivedRecommendations = await _context.Recommendations
+                .CountAsync(r => r.Status == "Archived");
+
+            var dashboard = new AdminDashboardDto
             {
-                throw new UnauthorizedAccessException(
-                    "Administrator authentication is required.");
-            }
+                TotalUsers = totalUsers,
+                TotalFarmers = totalFarmers,
+                TotalSuppliers = totalSuppliers,
+                TotalAgriculturalSupplies = totalAgriculturalSupplies,
+                TotalOfficerUsers = totalOfficerUsers,
 
-            // Retrieve and validate the Bearer header.
-            var authorization = httpContext.Request
-                .Headers.Authorization.ToString();
+                TotalOfficers = totalOfficers,
+                ActiveOfficers = activeOfficers,
+                InactiveOfficers = totalOfficers - activeOfficers,
 
-            if (!AuthenticationHeaderValue.TryParse(
-                    authorization, out var bearerHeader) ||
-                !string.Equals(
-                    bearerHeader.Scheme,
-                    "Bearer",
-                    StringComparison.OrdinalIgnoreCase) ||
-                string.IsNullOrWhiteSpace(bearerHeader.Parameter))
-            {
-                throw new UnauthorizedAccessException(
-                    "A valid Bearer token is required.");
-            }
+                TotalRecommendations = totalRecommendations,
+                PublishedRecommendations = publishedRecommendations,
+                DraftRecommendations = draftRecommendations,
+                ArchivedRecommendations = archivedRecommendations,
 
-            var cancellationToken = httpContext.RequestAborted;
-
-            var client = _httpClientFactory.CreateClient(
-                "OfficerService");
-
-            using var request = new HttpRequestMessage(
-                HttpMethod.Get,
-                "api/internal/admin/dashboard");
-
-            request.Headers.Authorization = bearerHeader;
+                GeneratedAtUtc = DateTime.UtcNow
+            };
 
             _logger.LogInformation(
-                "Requesting dashboard statistics from OfficerService.");
-
-            using var response = await client.SendAsync(
-                request,
-                cancellationToken);
-
-            // Reject unsuccessful downstream responses.
-            response.EnsureSuccessStatusCode();
-
-            var dashboard = await response.Content
-                .ReadFromJsonAsync<AdminDashboardDto>(
-                    cancellationToken: cancellationToken);
-
-            if (dashboard == null)
-            {
-                throw new InvalidOperationException(
-                    "OfficerService returned an empty dashboard response.");
-            }
-
-            // Log successful retrieval.
-            _logger.LogInformation(
-                "Admin dashboard retrieved successfully.");
+                "Admin dashboard statistics retrieved successfully.");
 
             return dashboard;
         }

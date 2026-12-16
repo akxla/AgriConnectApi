@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - AgriConnect</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-required-role="Admin" data-page="reports">
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <h2>AgriConnect</h2>
+            <p>Administration Panel</p>
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="officers.html">Agriculture Officers</a>
+                <a href="users.html">User Management</a>
+                <a href="monitoring.html">Monitoring</a>
+                <a class="active" href="reports.html">Reports</a>
+                <a href="profile.html">Profile</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-heading">
+                <h1>System Reports</h1>
+                <p>Analyse agricultural activities and system records.</p>
+                <button type="button" onclick="logout()">Logout</button>
+            </header>
+
+            <section class="panel">
+                <h2>Report Filters</h2>
+                <p>Select a date range and report category.</p>
+
+                <div class="form-grid">
+                    <label>
+                        From Date
+                        <input type="date" id="report-from-date">
+                    </label>
+
+                    <label>
+                        To Date
+                        <input type="date" id="report-to-date">
+                    </label>
+
+                    <label>
+                        Report Category
+                        <select id="report-category">
+                            <option value="all">All Reports</option>
+                            <option value="farmers">Farmer Reports</option>
+                            <option value="supplies">Supply Reports</option>
+                            <option value="quotations">Quotation Reports</option>
+                            <option value="orders">Order Reports</option>
+                            <option value="officeractivity">Officer Activity</option>
+                        </select>
+                    </label>
+                </div>
+
+                <button type="button" id="apply-report-filters"
+                        onclick="loadAdminReports()">
+                    Generate Report
+                </button>
+
+                <button type="button" class="secondary"
+                        onclick="resetAdminReportFilters()">
+                    Clear Filters
+                </button>
+            </section>
+
+            <p id="page-status" class="status" role="status">
+                Loading reports...
+            </p>
+
+            <p id="report-generated"></p>
+
+            <section id="report-results" aria-live="polite">
+                <div class="panel">
+                    <h2>Report Results</h2>
+                    <p>Select your filters and generate a report.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/role-guard.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="../js/admin-api.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

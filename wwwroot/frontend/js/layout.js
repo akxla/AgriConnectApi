@@ -28,6 +28,16 @@ function initializeOfficerLayout(activePage, pageTitle) {
 
             sidebar.appendChild(a);
         });
+        const logoutButton = document.createElement("button");
+        logoutButton.id = "officer-logout-button";
+        logoutButton.type = "button";
+        logoutButton.textContent = "Logout";
+        logoutButton.addEventListener("click", function () {
+            if (typeof logout === "function") {
+                logout();
+            }
+        });
+        sidebar.appendChild(logoutButton);
     }
 
     const heading = document.getElementById("page-title");

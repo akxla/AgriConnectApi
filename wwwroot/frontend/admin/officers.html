@@ -7,7 +7,7 @@
     <title>Agriculture Officers - AgriConnect</title>
     <link rel="stylesheet" href="../css/admin.css">
 </head>
-<body data-page="officers">
+<body data-required-role="Admin" data-page="officers">
 
     <div class="admin-layout">
 
@@ -29,7 +29,7 @@
             <header class="page-heading">
                 <h1>Agriculture Officer Management</h1>
                 <p>View and manage registered Officer profiles.</p>
-            </header>
+            <button type="button" onclick="logout()" style="float:right;">Logout</button></header>
 
             <section class="panel">
 
@@ -72,6 +72,8 @@
         </main>
     </div>
 
+    <script src="../js/role-guard.js"></script>
+    <script src="/js/api.js"></script>
     <script src="../js/admin-api.js"></script>
     <script src="../js/admin.js"></script>
 </body>

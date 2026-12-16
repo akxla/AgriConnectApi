@@ -91,6 +91,7 @@ builder.Services.AddScoped<ISupplyRequestReviewService, SupplyRequestReviewServi
 builder.Services.AddScoped<IAdminOfficerDirectoryService, AdminOfficerDirectoryService>();
 builder.Services.AddScoped<IAdminOfficerManagementService, AdminOfficerManagementService>();
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
+builder.Services.AddScoped<IAdminReportsService, AdminReportsService>();
 builder.Services.AddScoped<IOfficerProfileService, OfficerProfileService>();
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 

@@ -1,12 +1,14 @@
-
-/*
+﻿/*
  * Shared API helper.
  * Assumes frontend and backend use the same origin.
  */
 
 async function apiRequest(path, options = {}) {
+    const token = localStorage.getItem("jwtToken");
+
     const headers = {
         Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {})
     };
 
@@ -19,9 +21,7 @@ async function apiRequest(path, options = {}) {
         headers
     });
 
-    const contentType =
-        response.headers.get("content-type") || "";
-
+    const contentType = response.headers.get("content-type") || "";
     let data = null;
 
     if (contentType.includes("application/json")) {
@@ -34,11 +34,7 @@ async function apiRequest(path, options = {}) {
         let message = "Request failed.";
 
         if (data && typeof data === "object") {
-            message =
-                data.message ||
-                data.title ||
-                data.detail ||
-                message;
+            message = data.message || data.title || data.detail || message;
         }
 
         if (response.status === 401) {

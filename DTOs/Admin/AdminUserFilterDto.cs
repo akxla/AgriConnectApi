@@ -1,5 +1,4 @@
-
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace AgriConnectApi.DTOs.Admin
 {
@@ -10,22 +9,15 @@ namespace AgriConnectApi.DTOs.Admin
 
         public string? Role { get; set; }
 
-        public bool? IsActive { get; set; }
-
         public IEnumerable<ValidationResult> Validate(
             ValidationContext validationContext)
         {
             if (string.IsNullOrWhiteSpace(Role))
-            {
                 yield break;
-            }
 
             var validRoles = new[]
             {
-                "Farmer",
-                "Supplier",
-                "Agricultural_Officer",
-                "Admin"
+                "Farmer", "Supplier", "Agricultural_Officer", "Admin"
             };
 
             if (!validRoles.Contains(

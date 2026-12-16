@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,52 +6,97 @@
     <title>User Management - AgriConnect</title>
     <link rel="stylesheet" href="../css/admin.css">
 </head>
-<body data-page="users">
-
+<body data-required-role="Admin" data-page="users">
     <div class="admin-layout">
-
         <aside class="sidebar">
             <h2>AgriConnect</h2>
             <p>Administration Panel</p>
-
             <nav>
                 <a href="dashboard.html">Dashboard</a>
                 <a href="officers.html">Agriculture Officers</a>
-                <a class="active" href="users.html">
-                    User Management
-                </a>
+                <a class="active" href="users.html">User Management</a>
             </nav>
         </aside>
 
         <main class="main-content">
-
             <header class="page-heading">
+                <button type="button" onclick="logout()" style="float:right;">Logout</button>
                 <h1>User Management</h1>
-                <p>Administration of registered platform users.</p>
+                <p>Manage registered platform users and Agriculture Officer accounts.</p>
             </header>
 
             <section class="panel">
-                <h2>Account Management</h2>
-
-                <p>
-                    User listing and Agriculture Officer account
-                    registration will be connected to the team's
-                    shared User and authentication implementation.
-                </p>
-
-                <p id="page-status" class="status" role="status">
-                    Integration pending.
-                </p>
-
-                <button type="button" disabled>
-                    Register Agriculture Officer — Pending
-                </button>
-
+                <h2>Registered Users</h2>
+                <div class="toolbar">
+                    <input type="search" id="user-search" placeholder="Search name or email">
+                    <select id="user-role-filter" aria-label="Filter by role">
+                        <option value="">All roles</option>
+                        <option value="Farmer">Farmer</option>
+                        <option value="Supplier">Supplier</option>
+                        <option value="Agricultural_Officer">Agriculture Officer</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                    <button type="button" id="refresh-users" class="secondary">Refresh</button>
+                </div>
+                <p id="page-status" class="status" role="status">Loading users...</p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Registered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-table-body">
+                            <tr><td colspan="6" class="empty">Loading users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
+            <section class="panel">
+                <h2>Register Agriculture Officer</h2>
+                <p>Create an Officer login account and profile.</p>
+                <form id="officer-registration-form" class="admin-form">
+                    <div class="form-grid">
+                        <label>Full Name
+                            <input name="fullName" type="text" maxlength="100" required>
+                        </label>
+                        <label>Email
+                            <input name="email" type="email" maxlength="100" required>
+                        </label>
+                        <label>Initial Password
+                            <input name="password" type="password" minlength="8" maxlength="100" autocomplete="new-password" required>
+                        </label>
+                        <label>Employee Number
+                            <input name="employeeNumber" type="text" maxlength="30" required>
+                        </label>
+                        <label>Contact Number
+                            <input name="contactNumber" type="tel" maxlength="15" required>
+                        </label>
+                        <label>Specialization
+                            <input name="specialization" type="text" maxlength="100">
+                        </label>
+                        <label>District
+                            <input name="district" type="text" maxlength="100">
+                        </label>
+                        <label>Office
+                            <input name="office" type="text" maxlength="100">
+                        </label>
+                    </div>
+                    <button type="submit" id="register-officer-button">Register Officer</button>
+                </form>
+                <p id="registration-status" class="status" role="status" aria-live="polite"></p>
+            </section>
         </main>
     </div>
 
+    <script src="../js/role-guard.js"></script>
+    <script src="/js/api.js"></script>
     <script src="../js/admin-api.js"></script>
     <script src="../js/admin.js"></script>
 </body>

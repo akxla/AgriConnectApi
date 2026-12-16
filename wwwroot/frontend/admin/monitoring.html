@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring - AgriConnect</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body data-required-role="Admin" data-page="monitoring">
+
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <h2>AgriConnect</h2>
+            <p>Administration Panel</p>
+
+            <nav>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="officers.html">Agriculture Officers</a>
+                <a href="users.html">User Management</a>
+                <a class="active" href="monitoring.html">Monitoring</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-heading">
+                <h1>System Monitoring</h1>
+                <p>Review recent Agriculture Officer status changes.</p>
+                <button type="button" onclick="logout()" style="float:right;">Logout</button>
+            </header>
+
+            <section class="panel">
+                <h2>Officer Status Activity</h2>
+                <p>Recent status changes recorded by the Admin system.</p>
+
+                <button type="button" id="refresh-monitoring">
+                    Refresh Records
+                </button>
+
+                <p id="page-status" class="status" role="status">
+                    Loading monitoring records...
+                </p>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Action</th>
+                                <th>Admin ID</th>
+                                <th>Officer ID</th>
+                                <th>Previous Status</th>
+                                <th>New Status</th>
+                                <th>Date &amp; Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-log-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/role-guard.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="../js/admin-api.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>

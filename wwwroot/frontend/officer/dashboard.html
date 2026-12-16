@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/officer.css">
 </head>
-<body>
+<body data-required-role="Agricultural_Officer">
 
 <div class="app-layout">
     <nav class="sidebar" id="sidebar"
@@ -34,22 +34,22 @@
             <section class="stats-grid">
                 <div class="stat-card">
                     <h3>Total Recommendations</h3>
-                    <p id="total-recommendations">—</p>
+                    <p id="total-recommendations">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</p>
                 </div>
 
                 <div class="stat-card">
                     <h3>Published</h3>
-                    <p id="published-recommendations">—</p>
+                    <p id="published-recommendations">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</p>
                 </div>
 
                 <div class="stat-card">
                     <h3>Drafts</h3>
-                    <p id="draft-recommendations">—</p>
+                    <p id="draft-recommendations">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</p>
                 </div>
 
                 <div class="stat-card">
                     <h3>Archived</h3>
-                    <p id="archived-recommendations">—</p>
+                    <p id="archived-recommendations">ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â</p>
                 </div>
             </section>
 
@@ -100,7 +100,8 @@
 </div>
 
 
-<script src="../js/api.js"></script>
+<script src="../js/role-guard.js"></script>
+<script src="/js/api.js"></script>
 <script src="../js/layout.js"></script>
 <script src="../js/officerdashboard.js"></script>
 

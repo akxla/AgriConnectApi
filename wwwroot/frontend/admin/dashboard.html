@@ -7,7 +7,7 @@
     <title>Admin Dashboard - AgriConnect</title>
     <link rel="stylesheet" href="../css/admin.css">
 </head>
-<body data-page="dashboard">
+<body data-required-role="Admin" data-page="dashboard">
 
     <div class="admin-layout">
 
@@ -25,6 +25,11 @@
                 <a href="users.html">
                     User Management
                 </a>
+                <a href="monitoring.html">
+                    Monitoring
+                </a>
+                <a href="reports.html">Reports</a>
+                <a href="profile.html">Profile</a>
             </nav>
         </aside>
 
@@ -33,62 +38,70 @@
             <header class="page-heading">
                 <h1>Administrator Dashboard</h1>
                 <p>Overview of Agriculture Officers and recommendations.</p>
-            </header>
+            <button type="button" onclick="logout()" style="float:right;">Logout</button></header>
 
             <p id="page-status" class="status" role="status">
                 Loading dashboard...
             </p>
 
-            <section class="cards">
+                        <section class="cards">
+                <div class="card">
+                    <h3>Total Users</h3>
+                    <div class="value" id="total-users">-</div>
+                </div>
+                <div class="card">
+                    <h3>Farmers</h3>
+                    <div class="value" id="total-farmers">-</div>
+                </div>
+                <div class="card">
+                    <h3>Suppliers</h3>
+                    <div class="value" id="total-suppliers">-</div>
+                </div>
+
+                <div class="card">
+                    <h3>Agricultural Supplies</h3>
+                    <div class="value" id="total-agricultural-supplies">-</div>
+                </div>
+                <div class="card">
+                    <h3>Officer Users</h3>
+                    <div class="value" id="total-officer-users">-</div>
+                </div>
                 <div class="card">
                     <h3>Total Officers</h3>
-                    <div class="value" id="total-officers">—</div>
+                    <div class="value" id="total-officers">-</div>
                 </div>
-
                 <div class="card">
                     <h3>Active Officers</h3>
-                    <div class="value" id="active-officers">—</div>
+                    <div class="value" id="active-officers">-</div>
                 </div>
-
                 <div class="card">
                     <h3>Inactive Officers</h3>
-                    <div class="value" id="inactive-officers">—</div>
+                    <div class="value" id="inactive-officers">-</div>
                 </div>
-
                 <div class="card">
                     <h3>Total Recommendations</h3>
-                    <div class="value" id="total-recommendations">—</div>
+                    <div class="value" id="total-recommendations">-</div>
                 </div>
-
                 <div class="card">
                     <h3>Published Recommendations</h3>
-                    <div class="value" id="published-recommendations">—</div>
+                    <div class="value" id="published-recommendations">-</div>
                 </div>
-
                 <div class="card">
                     <h3>Draft Recommendations</h3>
-                    <div class="value" id="draft-recommendations">—</div>
+                    <div class="value" id="draft-recommendations">-</div>
                 </div>
-
                 <div class="card">
                     <h3>Archived Recommendations</h3>
-                    <div class="value" id="archived-recommendations">—</div>
+                    <div class="value" id="archived-recommendations">-</div>
                 </div>
             </section>
 
-            <section class="panel">
-                <h2>Dashboard Information</h2>
-                <p>
-                    Statistics are retrieved from the AgriConnect API.
-                    Additional system-wide metrics will be connected
-                    during group integration.
-                </p>
-                <p id="generated-at"></p>
-            </section>
-
-        </main>
+            <p id="generated-at"></p>
+</main>
     </div>
 
+    <script src="../js/role-guard.js"></script>
+<script src="/js/api.js"></script>
     <script src="../js/admin-api.js"></script>
     <script src="../js/admin.js"></script>
 </body>
