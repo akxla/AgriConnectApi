@@ -10,7 +10,6 @@
     <strong>AgriConnect</strong>
     <a href="/index.html">Login</a>
     <a href="/register.html">Register</a>
-    <a href="/user.html">Get User by ID</a>
   </nav>
 
   <div class="container">
@@ -18,19 +17,19 @@
 
     <div class="section">
       <h2>Register</h2>
-      <label>First Name</label><br />
+      <label for="firstName">First Name</label><br />
       <input type="text" id="firstName" /><br />
 
-      <label>Last Name</label><br />
+      <label for="lastName">Last Name</label><br />
       <input type="text" id="lastName" /><br />
 
-      <label>Email</label><br />
+      <label for="email">Email</label><br />
       <input type="email" id="email" /><br />
 
-      <label>Phone Number</label><br />
+      <label for="phoneNumber">Phone Number</label><br />
       <input type="text" id="phoneNumber" /><br />
 
-      <label>Role</label><br />
+      <label for="role">Role</label><br />
       <select id="role">
         <option value="Supplier">Supplier</option>
         <option value="Farmer">Farmer</option>
@@ -38,10 +37,10 @@
         <option value="Admin">Admin</option>
       </select><br />
 
-      <label>Password</label><br />
+      <label for="password">Password</label><br />
       <input type="password" id="password" /><br />
 
-      <button onclick="registerUser()">Register</button>
+      <button type="button" onclick="registerUser()">Register</button>
       <p>Already registered? <a href="/index.html">Log in</a></p>
     </div>
   </div>

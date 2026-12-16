@@ -23,6 +23,31 @@ function logout() {
     window.location.href = "/index.html";
 }
 
+function expireSession() {
+    localStorage.removeItem("jwtToken");
+    localStorage.removeItem("currentUser");
+    window.location.href = "/index.html?expired=1";
+}
+
+function isTokenExpired(token) {
+    try {
+        const part = token.split(".")[1];
+        if (!part) return true;
+
+        const base64 = part
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const payload = JSON.parse(atob(base64));
+
+        if (!payload.exp) return false;
+
+        return Date.now() / 1000 >= payload.exp - 10;
+    } catch {
+        return true;
+    }
+}
+
 function redirectByRole(role) {
     const destinations = {
         Admin: "/frontend/admin/dashboard.html",
@@ -42,20 +67,56 @@ function redirectByRole(role) {
 }
 
 async function sendRequest(url, method = "GET", data = null) {
-    const headers = { "Content-Type": "application/json" };
+    const headers = {
+        "Content-Type": "application/json"
+    };
+
     const token = getToken();
 
-    if (token) headers.Authorization = "Bearer " + token;
+    if (token) {
+        if (isTokenExpired(token)) {
+            expireSession();
+            throw new Error("Session expired. Please log in again.");
+        }
 
-    const options = { method, headers };
+        headers.Authorization = "Bearer " + token;
+    }
 
-    if (data !== null) options.body = JSON.stringify(data);
+    const options = {
+        method,
+        headers
+    };
+
+    if (data !== null) {
+        options.body = JSON.stringify(data);
+    }
 
     const response = await fetch(API_BASE + url, options);
-    const result = await response.json().catch(() => ({}));
+
+    if (response.status === 401 && url !== "/auth/login") {
+        expireSession();
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    const responseText = await response.text();
+
+    let result = null;
+
+    if (responseText) {
+        try {
+            result = JSON.parse(responseText);
+        } catch {
+            result = {
+                message: responseText
+            };
+        }
+    }
 
     if (!response.ok) {
-        throw new Error(result.message || result.title || "Request failed.");
+        throw new Error(
+            (result && (result.message || result.title)) ||
+            `Request failed (${response.status}).`
+        );
     }
 
     return result;
