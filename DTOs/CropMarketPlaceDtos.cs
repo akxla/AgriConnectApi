@@ -20,7 +20,7 @@ public class CropMarketResponseDto
 
     public string Location { get; set; } = string.Empty;
 
-    public string Description { get; set; } = string.Empty;
+    public string? Description { get; set; } = string.Empty;
 
     public DateTime CreatedAtUtc { get; set; }
 

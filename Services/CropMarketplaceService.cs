@@ -50,7 +50,7 @@ public class CropMarketplaceService : ICropMarketplaceService
             query = query.Where(c =>
                 c.CropName.ToLower().Contains(term) ||
                 c.Location.ToLower().Contains(term) ||
-                c.Description.ToLower().Contains(term));
+                (c.Description != null && c.Description.ToLower().Contains(term)));
         }
 
         var listings = await query.ToListAsync();
