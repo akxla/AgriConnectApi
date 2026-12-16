@@ -1,167 +1,265 @@
-
 initializeOfficerLayout(
     "quotations",
     "Quotation Verification"
 );
 
-const quotationsTable =
-    document.getElementById("quotations-list");
+const quotationsTable = document.getElementById("quotations-list");
+const refreshButton = document.getElementById("refresh-quotations");
+const verificationForm = document.getElementById("verification-form");
+const decisionInput = document.getElementById("verification-decision");
+const remarksInput = document.getElementById("verification-remarks");
+const verifyButton = document.getElementById("verify-button");
+const clearButton = document.getElementById("clear-selection");
+const selectedDetails = document.getElementById("selected-quotation-details");
+const integrationStatus = document.getElementById("quotation-integration-status");
+const pendingCount = document.getElementById("pending-count");
+const remarksCounter = document.getElementById("remarks-counter");
 
-const refreshQuotationsButton =
-    document.getElementById("refresh-quotations");
-
-const verificationForm =
-    document.getElementById("verification-form");
-
-const verificationDecision =
-    document.getElementById("verification-decision");
-
-const verificationRemarks =
-    document.getElementById("verification-remarks");
-
-const verifyButton =
-    document.getElementById("verify-button");
-
-const selectedQuotationText =
-    document.getElementById("selected-quotation");
-
-const integrationStatus =
-    document.getElementById("quotation-integration-status");
-
+let pendingQuotations = [];
 let selectedQuotationId = null;
 let isLoading = false;
 let isSubmitting = false;
 
-function showQuotationTableMessage(message) {
+function getQuotationId(quotation) {
+    const value = quotation?.quotationId ?? quotation?.QuotationId ??
+        quotation?.quotationID ?? quotation?.QuotationID;
+
+    const id = Number(value);
+
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function getValue(object, camelCase, pascalCase) {
+    return object?.[camelCase] ?? object?.[pascalCase] ?? null;
+}
+
+function formatDate(value) {
+    if (!value) return "Not specified";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Not specified";
+    }
+
+    return date.toLocaleDateString();
+}
+
+function formatDateTime(value) {
+    if (!value) return "Not specified";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Not specified";
+    }
+
+    return date.toLocaleString();
+}
+
+function formatNumber(value) {
+    if (value === null || value === undefined || value === "") {
+        return "Not specified";
+    }
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+        ? number.toLocaleString(undefined, { maximumFractionDigits: 3 })
+        : "Not specified";
+}
+
+function createCell(row, value) {
+    const cell = row.insertCell();
+    cell.textContent = value === null || value === undefined || value === ""
+        ? "Not specified"
+        : String(value);
+
+    return cell;
+}
+
+function showTableMessage(message) {
     quotationsTable.replaceChildren();
 
     const row = quotationsTable.insertRow();
     const cell = row.insertCell();
 
-    cell.colSpan = 3;
+    cell.colSpan = 11;
     cell.textContent = message;
 }
 
-function resetQuotationSelection() {
+function updateRemarksCounter() {
+    remarksCounter.textContent = `${remarksInput.value.length} / 500`;
+}
+
+function resetSelection() {
     selectedQuotationId = null;
 
     verificationForm.reset();
-    verifyButton.disabled = true;
 
-    selectedQuotationText.textContent =
-        "Select a quotation from the table.";
+    decisionInput.disabled = true;
+    remarksInput.disabled = true;
+    verifyButton.disabled = true;
+    clearButton.disabled = true;
+
+    selectedDetails.replaceChildren();
+
+    const message = document.createElement("p");
+    message.className = "muted";
+    message.textContent =
+        "Select a pending quotation from the table to view its details.";
+
+    selectedDetails.appendChild(message);
+
+    updateRemarksCounter();
+
+    document.querySelectorAll(".quotation-select-button").forEach(button => {
+        button.textContent = "Select";
+        button.classList.remove("selected");
+    });
 }
 
-function getQuotationId(quotation) {
-    if (!quotation || typeof quotation !== "object") {
-        return null;
-    }
+function addDetail(container, label, value) {
+    const item = document.createElement("div");
+    item.className = "quotation-detail-item";
 
-    const value =
-        quotation.quotationId ??
-        quotation.quotationID ??
-        quotation.QuotationID;
+    const heading = document.createElement("span");
+    heading.className = "quotation-detail-label";
+    heading.textContent = label;
 
-    if (value === null || value === undefined || value === "") {
-        return null;
-    }
+    const content = document.createElement("strong");
+    content.textContent = value ?? "Not specified";
 
-    const id = Number(value);
+    item.append(heading, content);
+    container.appendChild(item);
+}
 
-    return Number.isSafeInteger(id) && id > 0
-        ? id
-        : null;
+function renderSelectedQuotation(quotation) {
+    selectedDetails.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = `Quotation #${getQuotationId(quotation)}`;
+
+    const grid = document.createElement("div");
+    grid.className = "quotation-details-grid";
+
+    addDetail(grid, "Supplier", getValue(quotation, "supplierName", "SupplierName"));
+    addDetail(grid, "Product", getValue(quotation, "productName", "ProductName"));
+    addDetail(grid, "Requested Item", getValue(quotation, "requestedItem", "RequestedItem"));
+    addDetail(grid, "Price per Unit", formatNumber(getValue(quotation, "pricePerUnit", "PricePerUnit")));
+    addDetail(grid, "Stock Quantity", formatNumber(getValue(quotation, "stockQuantity", "StockQuantity")));
+    addDetail(grid, "Estimated Date", formatDate(getValue(quotation, "estimatedDate", "EstimatedDate")));
+    addDetail(grid, "Submitted Date", formatDateTime(getValue(quotation, "createdAt", "CreatedAt")));
+
+    selectedDetails.append(heading, grid);
 }
 
 function selectQuotation(quotationId) {
-    if (isLoading || isSubmitting) {
-        return;
-    }
+    if (isLoading || isSubmitting) return;
+
+    const quotation = pendingQuotations.find(
+        item => getQuotationId(item) === quotationId
+    );
+
+    if (!quotation) return;
 
     selectedQuotationId = quotationId;
 
     verificationForm.reset();
 
-    selectedQuotationText.textContent =
-        `Selected Quotation ID: ${quotationId}`;
-
+    decisionInput.disabled = false;
+    remarksInput.disabled = false;
     verifyButton.disabled = false;
+    clearButton.disabled = false;
+
+    renderSelectedQuotation(quotation);
+
+    document.querySelectorAll(".quotation-select-button").forEach(button => {
+        const isSelected = Number(button.dataset.quotationId) === quotationId;
+
+        button.textContent = isSelected ? "Selected" : "Select";
+        button.classList.toggle("selected", isSelected);
+    });
 
     integrationStatus.textContent =
-        "Choose Approved or Rejected and submit your decision.";
+        `Quotation #${quotationId} selected. Review the details and submit your decision.`;
+
+    updateRemarksCounter();
 }
 
 function renderPendingQuotations(quotations) {
     quotationsTable.replaceChildren();
 
-    let displayedCount = 0;
+    pendingQuotations = quotations.filter(quotation => {
+        const id = getQuotationId(quotation);
+        const status = getValue(quotation, "verificationStatus", "VerificationStatus");
 
-    quotations.forEach(quotation => {
+        return id !== null && status === "Pending";
+    });
+
+    pendingCount.textContent = String(pendingQuotations.length);
+
+    if (pendingQuotations.length === 0) {
+        showTableMessage("There are currently no pending quotations.");
+
+        integrationStatus.textContent =
+            "All submitted quotations have been reviewed, or no quotations have been submitted yet.";
+
+        return;
+    }
+
+    pendingQuotations.forEach(quotation => {
+        const row = quotationsTable.insertRow();
         const quotationId = getQuotationId(quotation);
 
-        const status =
-            quotation?.verificationStatus ??
-            quotation?.VerificationStatus;
+        createCell(row, quotationId);
+        createCell(row, getValue(quotation, "requestId", "RequestId"));
+        createCell(row, getValue(quotation, "supplierName", "SupplierName"));
+        createCell(row, getValue(quotation, "productName", "ProductName"));
+        createCell(row, getValue(quotation, "requestedItem", "RequestedItem"));
+        createCell(row, formatNumber(getValue(quotation, "pricePerUnit", "PricePerUnit")));
+        createCell(row, formatNumber(getValue(quotation, "stockQuantity", "StockQuantity")));
+        createCell(row, formatDate(getValue(quotation, "estimatedDate", "EstimatedDate")));
+        createCell(row, formatDateTime(getValue(quotation, "createdAt", "CreatedAt")));
 
-        if (quotationId === null || status !== "Pending") {
-            return;
-        }
+        const statusCell = row.insertCell();
+        const statusBadge = document.createElement("span");
+        statusBadge.className = "quotation-status pending";
+        statusBadge.textContent = "Pending";
+        statusCell.appendChild(statusBadge);
 
-        const row = quotationsTable.insertRow();
-
-        row.insertCell().textContent =
-            String(quotationId);
-
-        row.insertCell().textContent =
-            status;
-
-        const actionsCell = row.insertCell();
-
-        const selectButton =
-            document.createElement("button");
+        const actionCell = row.insertCell();
+        const selectButton = document.createElement("button");
 
         selectButton.type = "button";
-        selectButton.className = "btn btn-secondary";
+        selectButton.className = "btn btn-secondary quotation-select-button";
         selectButton.textContent = "Select";
+        selectButton.dataset.quotationId = String(quotationId);
 
         selectButton.addEventListener("click", () => {
             selectQuotation(quotationId);
         });
 
-        actionsCell.appendChild(selectButton);
-
-        displayedCount++;
+        actionCell.appendChild(selectButton);
     });
 
-    if (displayedCount === 0) {
-        showQuotationTableMessage(
-            "No pending quotations found."
-        );
-
-        integrationStatus.textContent =
-            "There are currently no pending quotations.";
-    } else {
-        integrationStatus.textContent =
-            "Select a pending quotation to review.";
-    }
+    integrationStatus.textContent =
+        `${pendingQuotations.length} pending quotation(s) available for verification.`;
 }
 
 async function loadPendingQuotations() {
-    if (isLoading || isSubmitting) {
-        return;
-    }
+    if (isLoading || isSubmitting) return;
 
     isLoading = true;
-    refreshQuotationsButton.disabled = true;
+    refreshButton.disabled = true;
 
-    resetQuotationSelection();
+    resetSelection();
 
-    showQuotationTableMessage(
-        "Loading quotations..."
-    );
+    showTableMessage("Loading pending quotations...");
+    pendingCount.textContent = "…";
 
     integrationStatus.textContent =
-        "Checking quotation service availability...";
+        "Retrieving pending quotations from the server...";
 
     try {
         const quotations = await apiRequest(
@@ -169,152 +267,126 @@ async function loadPendingQuotations() {
         );
 
         if (!Array.isArray(quotations)) {
-            throw new Error(
-                "Unexpected quotation response format."
-            );
+            throw new Error("The quotation service returned an invalid response.");
         }
 
         renderPendingQuotations(quotations);
 
     } catch (error) {
-        showQuotationTableMessage(
-            "Pending quotations are currently unavailable."
-        );
+        pendingCount.textContent = "0";
+
+        showTableMessage("Unable to load pending quotations.");
 
         integrationStatus.textContent =
-            "Quotation retrieval is awaiting backend integration.";
+            "The quotation service could not be reached.";
 
         showMessage(
-            error.message ||
-            "Unable to retrieve pending quotations.",
+            error.message || "Unable to retrieve pending quotations.",
             true
         );
 
     } finally {
         isLoading = false;
-        refreshQuotationsButton.disabled = false;
+        refreshButton.disabled = false;
     }
 }
 
-verificationForm.addEventListener(
-    "submit",
-    async function (event) {
-        event.preventDefault();
+verificationForm.addEventListener("submit", async event => {
+    event.preventDefault();
 
-        if (
-            selectedQuotationId === null ||
-            isLoading ||
-            isSubmitting
-        ) {
-            return;
-        }
+    if (
+        selectedQuotationId === null ||
+        isLoading ||
+        isSubmitting
+    ) {
+        return;
+    }
 
-        const decision =
-            verificationDecision.value;
+    const decision = decisionInput.value;
+    const remarks = remarksInput.value.trim();
 
-        const remarks =
-            verificationRemarks.value.trim();
+    if (decision !== "Approved" && decision !== "Rejected") {
+        showMessage("Please select a valid verification decision.", true);
+        return;
+    }
 
-        if (
-            decision !== "Approved" &&
-            decision !== "Rejected"
-        ) {
-            showMessage(
-                "Decision must be Approved or Rejected.",
-                true
-            );
+    if (decision === "Rejected" && !remarks) {
+        showMessage("A rejection reason is required.", true);
+        remarksInput.focus();
+        return;
+    }
 
-            return;
-        }
+    if (remarks.length > 500) {
+        showMessage("Remarks cannot exceed 500 characters.", true);
+        return;
+    }
 
-        if (remarks.length > 500) {
-            showMessage(
-                "Remarks cannot exceed 500 characters.",
-                true
-            );
+    const quotationId = selectedQuotationId;
 
-            return;
-        }
+    const confirmed = window.confirm(
+        `Are you sure you want to ${decision.toLowerCase()} quotation #${quotationId}?`
+    );
 
-        if (
-            decision === "Rejected" &&
-            remarks.length === 0
-        ) {
-            showMessage(
-                "A rejection reason is required.",
-                true
-            );
+    if (!confirmed) return;
 
-            return;
-        }
+    isSubmitting = true;
 
-        const quotationId = selectedQuotationId;
+    verifyButton.disabled = true;
+    clearButton.disabled = true;
+    refreshButton.disabled = true;
+    decisionInput.disabled = true;
+    remarksInput.disabled = true;
 
-        const requestData = {
-            decision,
-            remarks: remarks || null
-        };
+    verifyButton.textContent = "Submitting...";
 
-        isSubmitting = true;
+    try {
+        const result = await apiRequest(
+            `/api/agricultureofficers/quotations/${quotationId}/verify`,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    decision,
+                    remarks: remarks || null
+                })
+            }
+        );
 
-        verifyButton.disabled = true;
-        refreshQuotationsButton.disabled = true;
+        showMessage(
+            result?.message || `Quotation #${quotationId} ${decision.toLowerCase()} successfully.`
+        );
 
-        verificationDecision.disabled = true;
-        verificationRemarks.disabled = true;
+        resetSelection();
 
-        verifyButton.textContent =
-            "Submitting...";
+    } catch (error) {
+        showMessage(
+            error.message || "Unable to submit quotation verification.",
+            true
+        );
 
-        try {
-            await apiRequest(
-                `/api/agricultureofficers/quotations/${quotationId}/verify`,
-                {
-                    method: "POST",
-                    body: JSON.stringify(requestData)
-                }
-            );
+    } finally {
+        isSubmitting = false;
 
-            showMessage(
-                "Quotation verification submitted successfully."
-            );
+        verifyButton.textContent = "Submit Verification";
+        refreshButton.disabled = false;
 
-            resetQuotationSelection();
-
-        } catch (error) {
-            showMessage(
-                error.message ||
-                "Unable to submit quotation verification.",
-                true
-            );
-
-            integrationStatus.textContent =
-                "Verification submission is currently unavailable.";
-
-        } finally {
-            isSubmitting = false;
-
-            verificationDecision.disabled = false;
-            verificationRemarks.disabled = false;
-
-            refreshQuotationsButton.disabled = false;
-
-            verifyButton.textContent =
-                "Submit Verification";
-
-            verifyButton.disabled =
-                selectedQuotationId === null;
-        }
-
-        if (selectedQuotationId === null) {
-            await loadPendingQuotations();
+        // If submission failed, allow the officer to try again.
+        if (selectedQuotationId !== null) {
+            decisionInput.disabled = false;
+            remarksInput.disabled = false;
+            verifyButton.disabled = false;
+            clearButton.disabled = false;
         }
     }
-);
 
-refreshQuotationsButton.addEventListener(
-    "click",
-    loadPendingQuotations
-);
+    if (selectedQuotationId === null) {
+        await loadPendingQuotations();
+    }
+});
+
+refreshButton.addEventListener("click", loadPendingQuotations);
+
+clearButton.addEventListener("click", resetSelection);
+
+remarksInput.addEventListener("input", updateRemarksCounter);
 
 loadPendingQuotations();

@@ -1,92 +1,94 @@
-﻿
+﻿using System.Security.Claims;
 using AgriConnectApi.DTOs.SupplyRequestReview;
 using AgriConnectApi.IServices;
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AgriConnectApi.Controllers
+namespace AgriConnectApi.Controllers;
+
+[ApiController]
+[Route("api/agricultureofficers/supplyrequests")]
+[Authorize(Roles = "Agricultural_Officer")]
+public class SupplyRequestReviewController : ControllerBase
 {
-    [ApiController]
-    [Route("api/agricultureofficers/supplyrequests")]
-    [Authorize(Roles = "Agricultural_Officer")]
-    public class SupplyRequestReviewController : ControllerBase
+    private readonly ISupplyRequestReviewService _service;
+
+    public SupplyRequestReviewController(
+        ISupplyRequestReviewService service)
     {
-        private readonly ISupplyRequestReviewService _service;
+        _service = service;
+    }
 
-        public SupplyRequestReviewController(
-            ISupplyRequestReviewService service)
+    [HttpGet("pending")]
+    public async Task<IActionResult> GetPendingRequests(
+        CancellationToken cancellationToken)
+    {
+        var requests = await _service.GetPendingAsync(cancellationToken);
+        return Ok(requests);
+    }
+
+    [HttpGet("{requestId:int}")]
+    public async Task<IActionResult> GetRequestDetails(
+        int requestId,
+        CancellationToken cancellationToken)
+    {
+        if (requestId <= 0)
+            return BadRequest(new { message = "Invalid supply request ID." });
+
+        var request = await _service.GetDetailsAsync(
+            requestId,
+            cancellationToken);
+
+        if (request == null)
+            return NotFound(new { message = "Supply request not found." });
+
+        return Ok(request);
+    }
+
+    [HttpPost("{requestId:int}/review")]
+    public async Task<IActionResult> ReviewRequest(
+        int requestId,
+        [FromBody] ReviewSupplyRequestDto dto,
+        CancellationToken cancellationToken)
+    {
+        if (requestId <= 0)
+            return BadRequest(new { message = "Invalid supply request ID." });
+
+        var validationError = _service.ValidateReviewDecision(dto);
+
+        if (validationError != null)
+            return BadRequest(new { message = validationError });
+
+        var claimValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!int.TryParse(claimValue, out int userId))
+            return Unauthorized(new { message = "Invalid user identity." });
+
+        try
         {
-            _service = service;
+            var result = await _service.ReviewAsync(
+                requestId,
+                userId,
+                dto,
+                cancellationToken);
+
+            return Ok(result);
         }
-
-        // GET: api/agricultureofficers/supplyrequests/pending
-        [HttpGet("pending")]
-        public IActionResult GetPendingRequests()
+        catch (KeyNotFoundException ex)
         {
-            // Integration with Member 1 is still pending
-            return StatusCode(501, new
-            {
-                message = "Retrieving pending supply requests " +
-                          "is not yet implemented."
-            });
+            return NotFound(new { message = ex.Message });
         }
-
-        // GET: api/agricultureofficers/supplyrequests/5
-        [HttpGet("{requestId:int}")]
-        public IActionResult GetRequestDetails(int requestId)
+        catch (UnauthorizedAccessException ex)
         {
-            if (requestId <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Invalid supply request ID."
-                });
-            }
-
-            return StatusCode(501, new
-            {
-                message = "Supply request details retrieval " +
-                          "is not yet implemented.",
-                supplyRequestId = requestId
-            });
+            return StatusCode(403, new { message = ex.Message });
         }
-
-        // POST: api/agricultureofficers/supplyrequests/5/review
-        [HttpPost("{requestId:int}/review")]
-        public IActionResult ReviewRequest(
-            int requestId,
-            [FromBody] ReviewSupplyRequestDto dto)
+        catch (InvalidOperationException ex)
         {
-            if (requestId <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "Invalid supply request ID."
-                });
-            }
-
-            string? validationError =
-                _service.ValidateReviewDecision(dto);
-
-            if (validationError != null)
-            {
-                return BadRequest(new
-                {
-                    message = validationError
-                });
-            }
-
-            // Do not save or report success yet.
-            // Database integration will be implemented later.
-
-            return StatusCode(501, new
-            {
-                message = "Review details are valid, but saving " +
-                          "the decision is not yet implemented.",
-                supplyRequestId = requestId
-            });
+            return Conflict(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 }
-

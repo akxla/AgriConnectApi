@@ -1,11 +1,9 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Quotation Verification - AgriConnect</title>
 
@@ -13,14 +11,11 @@
     <link rel="stylesheet" href="../css/officer.css">
 </head>
 
-<body>
+<body data-required-role="Agricultural_Officer">
 
 <div class="app-layout">
 
-    <nav class="sidebar"
-         id="sidebar"
-         aria-label="Officer navigation">
-    </nav>
+    <nav class="sidebar" id="sidebar" aria-label="Officer navigation"></nav>
 
     <div class="main-area">
 
@@ -38,57 +33,80 @@
                  hidden>
             </div>
 
-            <section class="card"
-                     aria-labelledby="pending-quotations-heading">
+            <section class="card quotation-intro">
+                <h2>Supplier Quotation Review</h2>
+                <p class="muted">
+                    Review supplier quotations and verify whether they meet
+                    the requirements of the farmer's supply request.
+                </p>
+            </section>
+
+            <section class="card" aria-labelledby="pending-quotations-heading">
 
                 <div class="section-heading">
-
-                    <h2 id="pending-quotations-heading">
-                        Pending Quotations
-                    </h2>
+                    <div>
+                        <h2 id="pending-quotations-heading">Pending Quotations</h2>
+                        <p class="muted quotation-section-description">
+                            Review the submitted quotation details before making a decision.
+                        </p>
+                    </div>
 
                     <button type="button"
                             class="btn btn-secondary"
                             id="refresh-quotations">
                         Refresh
                     </button>
+                </div>
 
+                <div class="quotation-summary">
+                    <span>Pending quotations</span>
+                    <strong id="pending-count">0</strong>
                 </div>
 
                 <div class="table-container">
-                    <table>
+                    <table class="quotation-table">
                         <thead>
                             <tr>
                                 <th scope="col">Quotation ID</th>
-                                <th scope="col">Verification Status</th>
+                                <th scope="col">Request ID</th>
+                                <th scope="col">Supplier</th>
+                                <th scope="col">Product</th>
+                                <th scope="col">Requested Item</th>
+                                <th scope="col">Price / Unit</th>
+                                <th scope="col">Stock Quantity</th>
+                                <th scope="col">Estimated Date</th>
+                                <th scope="col">Submitted</th>
+                                <th scope="col">Status</th>
                                 <th scope="col">Action</th>
                             </tr>
                         </thead>
 
                         <tbody id="quotations-list">
                             <tr>
-                                <td colspan="3">
-                                    Loading quotations...
-                                </td>
+                                <td colspan="11">Loading quotations...</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
+                <p id="quotation-integration-status"
+                   class="muted"
+                   role="status"
+                   aria-live="polite">
+                    Connecting to quotation service...
+                </p>
+
             </section>
 
-            <section class="card"
-                     aria-labelledby="verify-quotation-heading">
+            <section class="card" aria-labelledby="verify-quotation-heading">
 
-                <h2 id="verify-quotation-heading">
-                    Verify Quotation
-                </h2>
+                <h2 id="verify-quotation-heading">Verify Selected Quotation</h2>
 
-                <p id="selected-quotation"
-                   class="muted"
-                   aria-live="polite">
-                    Select a quotation from the table.
-                </p>
+                <div id="selected-quotation-details" class="selected-quotation-details">
+                    <p class="muted">
+                        Select a pending quotation from the table to view its details.
+                    </p>
+                </div>
 
                 <form id="verification-form">
 
@@ -99,28 +117,32 @@
 
                         <select id="verification-decision"
                                 name="decision"
-                                required>
+                                required
+                                disabled>
                             <option value="">Select decision</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
+                            <option value="Approved">Approve Quotation</option>
+                            <option value="Rejected">Reject Quotation</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="verification-remarks">
-                            Remarks
+                            Verification Remarks
                         </label>
 
                         <textarea id="verification-remarks"
                                   name="remarks"
                                   rows="4"
                                   maxlength="500"
-                                  placeholder="Enter verification remarks"></textarea>
+                                  placeholder="Enter remarks or the reason for rejection"
+                                  disabled></textarea>
 
-                        <small class="muted">
-                            A reason is required when rejecting a quotation.
-                            Maximum 500 characters.
-                        </small>
+                        <div class="quotation-remarks-footer">
+                            <small class="muted">
+                                Rejection requires a reason. Maximum 500 characters.
+                            </small>
+                            <small id="remarks-counter" class="muted">0 / 500</small>
+                        </div>
                     </div>
 
                     <div class="actions">
@@ -130,15 +152,16 @@
                                 disabled>
                             Submit Verification
                         </button>
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                id="clear-selection"
+                                disabled>
+                            Clear Selection
+                        </button>
                     </div>
 
                 </form>
-
-                <p id="quotation-integration-status"
-                   class="muted"
-                   aria-live="polite">
-                    Checking quotation service availability...
-                </p>
 
             </section>
 

@@ -96,6 +96,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasForeignKey(x => x.FarmerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            entity.HasOne<AgricultureOfficer>()
+                .WithMany()
+                .HasForeignKey(x => x.ReviewedByOfficerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.HasIndex(x => new { x.FarmerId, x.CreatedAtUtc });
         });
 
@@ -157,17 +162,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         });
 
         //Supplier
-        modelBuilder.Entity<Quotation>(entity =>
-        {
-            entity.HasOne(p => p.Supplier)
-                  .WithMany(u => u.Quotations)
-                .HasForeignKey(q => q.SupplierID)
-                .OnDelete(DeleteBehavior.Cascade);
+       modelBuilder.Entity<Quotation>(entity =>
+{
+    entity.HasOne(p => p.Supplier)
+        .WithMany(u => u.Quotations)
+        .HasForeignKey(q => q.SupplierID)
+        .OnDelete(DeleteBehavior.Cascade);
 
-            entity.Property(q => q.PricePerUnit).HasPrecision(18, 2); //  to  stop the warning of decimal for database
-            entity.Property(q => q.StockQuantity).HasPrecision(13, 3); 
-        });
+    entity.Property(q => q.PricePerUnit)
+        .HasPrecision(18, 2);
 
+    entity.Property(q => q.StockQuantity)
+        .HasPrecision(13, 3);
+
+    entity.Property(q => q.VerificationStatus)
+        .HasMaxLength(20)
+        .IsRequired();
+
+    entity.Property(q => q.VerificationRemarks)
+        .HasMaxLength(500);
+
+    entity.Property(q => q.VerifiedByOfficerId)
+        .IsRequired(false);
+
+    entity.Property(q => q.VerifiedAt)
+        .IsRequired(false);
+});
         modelBuilder.Entity<Product>(entity =>
         {
             entity.Property(e => e.Category).HasDefaultValue("Supplies");

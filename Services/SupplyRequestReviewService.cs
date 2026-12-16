@@ -1,46 +1,145 @@
-
+﻿using AgriConnectApi.Data;
 using AgriConnectApi.DTOs.SupplyRequestReview;
 using AgriConnectApi.IServices;
+using Microsoft.EntityFrameworkCore;
 
-namespace AgriConnectApi.Services
+namespace AgriConnectApi.Services;
+
+public class SupplyRequestReviewService : ISupplyRequestReviewService
 {
-    public class SupplyRequestReviewService
-        : ISupplyRequestReviewService
+    private readonly AppDbContext _context;
+
+    private const int MaxRemarksLength = 500;
+
+    public SupplyRequestReviewService(AppDbContext context)
     {
-        public string? ValidateReviewDecision(
-            ReviewSupplyRequestDto dto)
+        _context = context;
+    }
+
+    public string? ValidateReviewDecision(ReviewSupplyRequestDto dto)
+    {
+        if (dto == null)
+            return "Review details are required.";
+
+        if (dto.Decision != "Approved" &&
+            dto.Decision != "Rejected")
         {
-            // Step 1: Verify that review details were provided.
-            if (dto == null)
-            {
-                return "Review details are required.";
-            }
-
-            // Step 2: Validate the review decision.
-            if (dto.Decision != "Approved" &&
-                dto.Decision != "Rejected")
-            {
-                return "Decision must be Approved or Rejected.";
-            }
-
-            // Step 3: Normalize remarks for validation.
-            string? remarks = dto.Remarks?.Trim();
-
-            // Step 4: Check the maximum allowed remarks length.
-            if (remarks != null && remarks.Length > 500)
-            {
-                return "Review remarks cannot exceed 500 characters.";
-            }
-
-            // Step 5: Require an explanation for rejected requests.
-            if (dto.Decision == "Rejected" &&
-                string.IsNullOrWhiteSpace(remarks))
-            {
-                return "A rejection reason is required.";
-            }
-
-            // Step 6: Validation successful.
-            return null;
+            return "Decision must be Approved or Rejected.";
         }
+
+        dto.Remarks = string.IsNullOrWhiteSpace(dto.Remarks)
+            ? null
+            : dto.Remarks.Trim();
+
+        if (dto.Remarks != null &&
+            dto.Remarks.Length > MaxRemarksLength)
+        {
+            return "Remarks cannot exceed 500 characters.";
+        }
+
+        if (dto.Decision == "Rejected" &&
+            string.IsNullOrWhiteSpace(dto.Remarks))
+        {
+            return "A rejection reason is required.";
+        }
+
+        return null;
+    }
+
+    public async Task<IReadOnlyList<PendingSupplyRequestDto>>
+        GetPendingAsync(CancellationToken cancellationToken = default)
+    {
+        return await _context.SupplyRequests
+            .AsNoTracking()
+            .Where(r => r.Status == "Pending")
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .Select(r => new PendingSupplyRequestDto
+            {
+                SupplyRequestId = r.Id,
+                FarmerId = r.FarmerId,
+                RequestStatus = r.Status,
+                RequestedAt = r.CreatedAtUtc,
+                ProductName = r.ItemName,
+                Quantity = r.Quantity
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<SupplyRequestReviewDetailsDto?>
+        GetDetailsAsync(
+            int requestId,
+            CancellationToken cancellationToken = default)
+    {
+        return await _context.SupplyRequests
+            .AsNoTracking()
+            .Where(r => r.Id == requestId)
+            .Select(r => new SupplyRequestReviewDetailsDto
+            {
+                SupplyRequestId = r.Id,
+                FarmerId = r.FarmerId,
+                RequestStatus = r.Status,
+                ProductName = r.ItemName,
+                Quantity = r.Quantity,
+                Unit = r.Unit,
+                DeliveryLocation = r.DeliveryLocation,
+                PreferredDate = r.PreferredDate,
+                RequestedAt = r.CreatedAtUtc
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<SupplyRequestReviewResponseDto>
+        ReviewAsync(
+            int requestId,
+            int userId,
+            ReviewSupplyRequestDto dto,
+            CancellationToken cancellationToken = default)
+    {
+        var validationError = ValidateReviewDecision(dto);
+
+        if (validationError != null)
+            throw new ArgumentException(validationError);
+
+        var officer = await _context.AgricultureOfficers
+            .FirstOrDefaultAsync(
+                o => o.UserId == userId && o.IsActive,
+                cancellationToken);
+
+        if (officer == null)
+        {
+            throw new UnauthorizedAccessException(
+                "No active Agricultural Officer profile is linked to this account.");
+        }
+
+        var request = await _context.SupplyRequests
+            .FirstOrDefaultAsync(
+                r => r.Id == requestId,
+                cancellationToken);
+
+        if (request == null)
+            throw new KeyNotFoundException("Supply request was not found.");
+
+        if (request.Status != "Pending")
+        {
+            throw new InvalidOperationException(
+                "This supply request has already been reviewed or is no longer pending.");
+        }
+
+        request.Status = dto.Decision;
+        request.ReviewedByOfficerId = officer.OfficerId;
+        request.ReviewRemarks = dto.Remarks;
+        request.ReviewedAt = DateTime.UtcNow;
+        request.UpdatedAtUtc = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return new SupplyRequestReviewResponseDto
+        {
+            SupplyRequestId = request.Id,
+            ReviewStatus = request.Status,
+            ReviewedByOfficerId = request.ReviewedByOfficerId,
+            ReviewRemarks = request.ReviewRemarks,
+            ReviewedAt = request.ReviewedAt
+        };
     }
 }
