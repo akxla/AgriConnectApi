@@ -1,4 +1,4 @@
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using AgriConnectApi.Data;
@@ -30,41 +30,55 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponseDto?> RegisterAsync(RegisterDto registerDto)
     {
-        if (registerDto.Role != "Farmer" &&
-            registerDto.Role != "Supplier" &&
-            registerDto.Role != "Agricultural_Officer" &&
-            registerDto.Role != "Admin")
+        var role = registerDto.Role.Trim();
+
+        // Admin and Officer accounts must be created through
+        // the authorized Admin registration endpoint.
+        if (role != "Farmer" && role != "Supplier")
             return null;
 
-        if (await _context.Users.AnyAsync(u => u.Email == registerDto.Email))
+        var email = registerDto.Email.Trim().ToLowerInvariant();
+
+        if (await _context.Users.AnyAsync(u => u.Email.ToLower() == email))
             return null;
 
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        var registeringUser = new User
+        try
         {
-            FirstName = registerDto.FirstName,
-            LastName = registerDto.LastName,
-            Email = registerDto.Email,
-            PasswordHash = passwordHash,
-            Role = registerDto.Role,
-            PhoneNumber = registerDto.PhoneNumber
-        };
+            var registeringUser = new User
+            {
+                FirstName = registerDto.FirstName.Trim(),
+                LastName = registerDto.LastName.Trim(),
+                Email = email,
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password),
+                Role = role,
+                PhoneNumber = registerDto.PhoneNumber.Trim(),
+                CreatedAt = DateTime.UtcNow
+            };
 
-        _context.Users.Add(registeringUser);
-        await _context.SaveChangesAsync();
+            _context.Users.Add(registeringUser);
+            await _context.SaveChangesAsync();
 
-        var token = GenerateJwtToken(registeringUser);
+            var token = GenerateJwtToken(registeringUser);
 
-        return new AuthResponseDto
+            await transaction.CommitAsync();
+
+            return new AuthResponseDto
+            {
+                Token = token,
+                ExpiresIn = _config.GetValue<int>("JwtSettings:ExpiryMinutes"),
+                FirstName = registeringUser.FirstName,
+                LastName = registeringUser.LastName,
+                Email = registeringUser.Email,
+                Role = registeringUser.Role
+            };
+        }
+        catch
         {
-            Token = token,
-            ExpiresIn = _config.GetValue<int>("JwtSettings:ExpiryMinutes"),
-            FirstName = registeringUser.FirstName,
-            LastName = registeringUser.LastName,
-            Email = registeringUser.Email,
-            Role = registeringUser.Role
-        };
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
     public async Task<AuthResponseDto?> LoginAsync(LoginDto loginDto)
