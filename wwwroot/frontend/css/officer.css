@@ -61,3 +61,154 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   QUOTATION VERIFICATION PAGE
+   ========================================================= */
+
+.quotation-intro {
+    border-left: 4px solid #247446;
+}
+
+.quotation-intro h2 {
+    margin-bottom: 8px;
+}
+
+.quotation-intro p {
+    margin-bottom: 0;
+}
+
+.quotation-section-description {
+    margin: 7px 0 0;
+    font-size: 13px;
+}
+
+.quotation-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f2f7f3;
+    border: 1px solid #dce9df;
+    border-radius: 7px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.quotation-summary strong {
+    color: #20653b;
+    font-size: 20px;
+}
+
+.quotation-table {
+    min-width: 1250px;
+}
+
+.quotation-table th {
+    white-space: nowrap;
+    background: #f2f6f2;
+}
+
+.quotation-table td {
+    vertical-align: middle;
+}
+
+.quotation-table tbody tr:hover {
+    background: #f8fbf8;
+}
+
+.quotation-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.quotation-status.pending {
+    background: #fff3d6;
+    color: #805600;
+}
+
+.quotation-select-button {
+    white-space: nowrap;
+}
+
+.quotation-select-button.selected {
+    background: #247446;
+    color: white;
+}
+
+.selected-quotation-details {
+    background: #f7faf7;
+    border: 1px solid #e0e9e1;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0 22px;
+}
+
+.selected-quotation-details h3 {
+    margin: 0 0 15px;
+    color: #20653b;
+}
+
+.quotation-details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.quotation-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.quotation-detail-label {
+    color: #68756c;
+    font-size: 12px;
+}
+
+.quotation-detail-item strong {
+    color: #26372b;
+    overflow-wrap: anywhere;
+}
+
+.quotation-remarks-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+}
+
+#quotation-integration-status {
+    margin-top: 14px;
+}
+
+#verify-button:disabled,
+#clear-selection:disabled,
+#refresh-quotations:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .quotation-details-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .quotation-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quotation-remarks-footer {
+        flex-direction: column;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

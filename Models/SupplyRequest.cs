@@ -47,6 +47,13 @@ public class SupplyRequest
     // Date and time when the supply request was last updated (UTC).
     public DateTime? UpdatedAtUtc { get; set; }
 
+    public int? ReviewedByOfficerId { get; set; }
+
+    [StringLength(500)]
+    public string? ReviewRemarks { get; set; }
+
+    public DateTime? ReviewedAt { get; set; }
+
     // Navigation property connecting the request to its farmer.
     [Required]
     public Farmer Farmer { get; set; } = null!;
