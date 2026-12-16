@@ -309,8 +309,8 @@ public async Task<AuthResponseDto?> LoginAsync(LoginDto loginDto)
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, farmer.UserId.ToString()),
-            new Claim(JwtRegisteredClaimNames.Sub, farmer.UserId.ToString()),
+            new Claim(ClaimTypes.NameIdentifier, farmer.Id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Sub, farmer.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, farmer.Email),
             new Claim(ClaimTypes.Name, farmer.FullName),
             new Claim(ClaimTypes.Role, "Farmer")
