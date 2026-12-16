@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AgriConnectApi.Models;
 
@@ -7,6 +8,12 @@ public class Farmer
     // Primary key of the farmer.
     [Key]
     public int Id { get; set; }
+
+    [Required]
+    public int UserId { get; set; }
+
+    [ForeignKey(nameof(UserId))]
+    public User? User { get; set; }
 
     // Full name of the farmer.
     [Required]

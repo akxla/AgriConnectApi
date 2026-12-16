@@ -46,6 +46,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         {
             entity.HasKey(x => x.Id);
 
+            entity.HasIndex(x => x.UserId).IsUnique();
+
+            entity.HasOne(x => x.User)
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             entity.Property(x => x.FullName)
                 .HasMaxLength(120)
                 .IsRequired();
