@@ -1,3 +1,7 @@
+let allRequests = [];
+let requestsCache = [];
+let inventoryCache = [];
+
 window.onload = function () {
   const user = getCurrentUser();
   if (!getToken() || !user || user.role !== "Supplier") {
@@ -5,32 +9,54 @@ window.onload = function () {
     return;
   }
 
-  loadInventoryDropdown();
+  loadInventoryList();
   loadRequests();
   loadQuotations();
 };
 
-async function loadInventoryDropdown() {
+async function loadInventoryList() {
   try {
-    const items = await sendRequest("/inventory/inventory", "GET");
-    const select = document.getElementById("quoteProductId");
-    select.innerHTML = "";
-
-    for (const item of (items || [])) {
-      const opt = document.createElement("option");
-      opt.value = item.productID;
-      opt.textContent = `${item.productName} (Free: ${item.freeStockQuantity})`;
-      select.appendChild(opt);
-    }
+    inventoryCache = (await sendRequest("/inventory/inventory", "GET")) || [];
+    renderInventoryList();
   } catch (err) {
     showAlert(err.message, true);
   }
 }
 
+function renderInventoryList() {
+  const tbody = document.getElementById("quoteInventoryTable");
+  tbody.innerHTML = "";
+
+  for (const item of inventoryCache) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.productName}</td>
+      <td>${item.unitPrice}</td>
+      <td>${item.freeStockQuantity}</td>
+      <td><button onclick="selectInventoryItem(${item.productID})">Select</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function selectInventoryItem(productId) {
+  const item = inventoryCache.find((x) => x.productID === productId);
+  if (!item) return;
+
+  document.getElementById("selectedProductId").value = item.productID;
+  document.getElementById("selectedItemBox").textContent = item.productName;
+  document.getElementById("freeStockHint").textContent = item.freeStockQuantity;
+
+  if (!document.getElementById("editQuotationId").value) {
+    document.getElementById("quotePrice").value = item.unitPrice;
+  }
+}
+
 async function loadRequests() {
   try {
-    const list = await sendRequest("/quotations/requests", "GET");
-    renderRequests(list || []);
+    allRequests = (await sendRequest("/quotations/requests", "GET")) || [];
+    requestsCache = allRequests;
+    renderRequests(requestsCache);
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -38,12 +64,14 @@ async function loadRequests() {
 
 async function searchRequests() {
   const phrase = document.getElementById("reqSearch").value.trim();
+  if (!phrase) return loadRequests();
+
   try {
-    const list = await sendRequest(
+    requestsCache = (await sendRequest(
       "/quotations/requests/search?searchPhrase=" + encodeURIComponent(phrase),
       "GET"
-    );
-    renderRequests(list || []);
+    )) || [];
+    renderRequests(requestsCache);
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -54,47 +82,72 @@ function renderRequests(list) {
   tbody.innerHTML = "";
 
   for (const r of list) {
-    const row = document.createElement("tr");
-    row.innerHTML = `
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
       <td>${r.itemName}</td>
       <td>${r.requestedQuantity} ${r.unit}</td>
       <td>${r.deliveryLocation}</td>
       <td>${(r.preferredDate || "").split("T")[0]}</td>
-      <td><button onclick="selectRequest(${r.supplyRequestID}, '${r.itemName}')">Select</button></td>
+      <td><button onclick="selectRequest(${r.supplyRequestID})">Select</button></td>
     `;
-    tbody.appendChild(row);
+    tbody.appendChild(tr);
   }
 }
 
-function selectRequest(requestId, itemName) {
-  resetQuoteForm();
-  document.getElementById("selectedRequestId").value = requestId;
-  document.getElementById("selectedReqLabel").textContent =
-    "Selected Request: #" + requestId + " (" + itemName + ")";
+function renderSelectedRequest(req) {
+  document.getElementById("selectedRequestBox").innerHTML = req
+    ? `<strong>${req.itemName}</strong><br />Qty: ${req.requestedQuantity} ${req.unit}<br />Location: ${req.deliveryLocation}<br />Date: ${(req.preferredDate || "").split("T")[0]}`
+    : "No request selected.";
 }
 
-function startEditQuotation(q) {
-  document.getElementById("quoteFormHeading").textContent = "Edit Pending Quotation #" + q.quotationID;
+function selectRequest(requestId) {
+  const req = allRequests.find((x) => x.supplyRequestID === requestId);
+  if (!req) return;
+
+  resetQuoteForm();
+  document.getElementById("selectedRequestId").value = req.supplyRequestID;
+  renderSelectedRequest(req);
+}
+
+async function startEditQuotation(q) {
+  if (q.verificationStatus !== "Pending") return;
+
+  document.getElementById("quoteFormHeading").textContent = "Edit Quotation";
   document.getElementById("editQuotationId").value = q.quotationID;
   document.getElementById("selectedRequestId").value = q.requestID;
-  document.getElementById("selectedReqLabel").textContent = "Editing Request #" + q.requestID;
-  document.getElementById("quoteProductId").value = q.productID;
-  document.getElementById("quoteProductId").disabled = true;
+  document.getElementById("selectedProductId").value = q.productID;
+
+  let req = allRequests.find((x) => x.supplyRequestID === q.requestID);
+  if (!req) {
+    try {
+      req = await sendRequest("/quotations/requests/" + q.requestID, "GET");
+      if (req) allRequests.push(req);
+    } catch {
+      req = null;
+    }
+  }
+  renderSelectedRequest(req);
+
+  const item = inventoryCache.find((x) => x.productID === q.productID);
+  document.getElementById("selectedItemBox").textContent = item ? item.productName : "";
+  document.getElementById("freeStockHint").textContent = item ? item.freeStockQuantity : "-";
+
   document.getElementById("quotePrice").value = q.pricePerUnit;
   document.getElementById("quoteQty").value = q.stockQuantity;
   document.getElementById("quoteDate").value = (q.estimatedDate || "").split("T")[0];
 }
 
 function resetQuoteForm() {
-  document.getElementById("quoteFormHeading").textContent = "Make a Quotation";
+  document.getElementById("quoteFormHeading").textContent = "Quotation";
   document.getElementById("editQuotationId").value = "";
   document.getElementById("selectedRequestId").value = "";
-  document.getElementById("selectedReqLabel").textContent =
-    "Selected Request: None (click Select on a request above)";
-  document.getElementById("quoteProductId").disabled = false;
+  document.getElementById("selectedProductId").value = "";
   document.getElementById("quotePrice").value = "";
   document.getElementById("quoteQty").value = "";
   document.getElementById("quoteDate").value = "";
+  document.getElementById("freeStockHint").textContent = "-";
+  document.getElementById("selectedItemBox").textContent = "No inventory item selected.";
+  renderSelectedRequest(null);
 }
 
 async function saveQuotation() {
@@ -108,21 +161,21 @@ async function saveQuotation() {
   try {
     if (editId) {
       await sendRequest("/quotations/" + editId, "PUT", dto);
-      showAlert("Quotation updated.");
+      showAlert("OK: Quotation updated.");
     } else {
       const reqId = document.getElementById("selectedRequestId").value;
-      const prodId = document.getElementById("quoteProductId").value;
-      if (!reqId) {
-        showAlert("Select a supply request first.", true);
+      const prodId = document.getElementById("selectedProductId").value;
+      if (!reqId || !prodId) {
+        showAlert("Select a supply request and an inventory item first.", true);
         return;
       }
       await sendRequest(`/quotations/requests/${reqId}/products/${prodId}`, "POST", dto);
-      showAlert("Quotation submitted.");
+      showAlert("OK: Quotation submitted.");
     }
 
     resetQuoteForm();
     loadQuotations();
-    loadInventoryDropdown();
+    loadInventoryList();
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -131,9 +184,9 @@ async function saveQuotation() {
 async function deleteQuotation(quotationId) {
   try {
     await sendRequest("/quotations/" + quotationId, "DELETE");
-    showAlert("Quotation deleted.");
+    showAlert("OK: Quotation deleted.");
     loadQuotations();
-    loadInventoryDropdown();
+    loadInventoryList();
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -146,8 +199,8 @@ async function loadQuotations() {
     : "/quotations/quotations";
 
   try {
-    const list = await sendRequest(url, "GET");
-    renderQuotations(list || []);
+    const list = (await sendRequest(url, "GET")) || [];
+    renderQuotations(list);
   } catch (err) {
     showAlert(err.message, true);
   }
@@ -158,22 +211,22 @@ function renderQuotations(list) {
   tbody.innerHTML = "";
 
   for (const q of list) {
-    const canEdit = q.verificationStatus === "Pending";
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${q.quotationID}</td>
-      <td>${q.requestID}</td>
-      <td>${q.productID}</td>
+    const item = inventoryCache.find((x) => x.productID === q.productID);
+    const isPending = q.verificationStatus === "Pending";
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item ? item.productName : ""}</td>
       <td>${q.pricePerUnit}</td>
       <td>${q.stockQuantity}</td>
       <td>${(q.estimatedDate || "").split("T")[0]}</td>
       <td>${q.verificationStatus}</td>
       <td>${q.orderSelectionStatus}</td>
-      <td>${canEdit ? `
+      <td>${isPending ? `
         <button onclick='startEditQuotation(${JSON.stringify(q)})'>Edit</button>
         <button class="danger" onclick="deleteQuotation(${q.quotationID})">Delete</button>
       ` : "-"}</td>
     `;
-    tbody.appendChild(row);
+    tbody.appendChild(tr);
   }
 }
